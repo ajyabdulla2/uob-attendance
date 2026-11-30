@@ -162,6 +162,13 @@ jobs:
           name="uob-attendance-${version}-${{ github.run_number }}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$name"
           echo "name=$name" >> "$GITHUB_OUTPUT"
+          # Google Play takes the app bundle of the same release (Shorebird
+          # builds it with the APK), so patches reach Play installs too.
+          aab=build/app/outputs/bundle/release/app-release.aab
+          if [ -f "$aab" ]; then
+            cp "$aab" "${name%.apk}.aab"
+            echo "aab=${name%.apk}.aab" >> "$GITHUB_OUTPUT"
+          fi
 
       # A re-run keeps the run number, hence the artifact name: replace the
       # earlier attempt's APK instead of failing with a name conflict.
@@ -172,13 +179,21 @@ jobs:
           retention-days: 30
           overwrite: true
 
+      - uses: actions/upload-artifact@v6
+        if: steps.apk.outputs.aab != ''
+        with:
+          name: ${{ steps.apk.outputs.aab }}
+          path: ${{ steps.apk.outputs.aab }}
+          retention-days: 30
+          overwrite: true
+
       - name: GitHub Release
         if: env.IS_RELEASE == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # A tag push has the tag; a manual release creates it at this commit.
-          gh release create "$RELEASE_TAG" "${{ steps.apk.outputs.name }}" \
+          gh release create "$RELEASE_TAG" "${{ steps.apk.outputs.name }}" ${{ steps.apk.outputs.aab }} \
             --title "$RELEASE_TAG" \
             --notes "APK للأندرويد (build ${{ github.run_number }}). ثبّته فوق النسخة السابقة؛ البيانات المحلية تبقى." \
             --target "$GITHUB_SHA"
