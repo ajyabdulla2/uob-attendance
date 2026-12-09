@@ -85,18 +85,55 @@ class StudentsRepository {
   }
 
   /// Edits a student's name, section, status or carry-over (same ID and
-  /// stage), with the before/after in the audit log.
-  Future<void> update(Student before, Student after, {required String actor}) async {
+  /// stage), with the before/after in the audit log — and, in the same
+  /// batch, their practical groups: out of [removeFrom], into [addTo]
+  /// (from `StudentGroups.changes`), audited as `student.groups` with the
+  /// group names per course ([groupsBefore] → [groupsAfter], course code →
+  /// group name or empty). The student document is only written when a
+  /// field changed.
+  Future<void> update(
+    Student before,
+    Student after, {
+    required String actor,
+    Set<String> removeFrom = const {},
+    Set<String> addTo = const {},
+    Map<String, String> groupsBefore = const {},
+    Map<String, String> groupsAfter = const {},
+  }) async {
     final batch = _db.batch();
-    batch.set(_col.doc(after.id), {
-      ...after.toMap(),
-      'updatedAt': FieldValue.serverTimestamp(),
-      'updatedBy': actor,
-    }, SetOptions(merge: true));
-    batch.set(_db.collection(Col.auditLog).doc(),
-        _audit(actor, 'student.update', after, before: before.toMap(), after: after.toMap()));
+    final fieldsChanged = !_sameMap(before.toMap(), after.toMap());
+    if (fieldsChanged) {
+      batch.set(_col.doc(after.id), {
+        ...after.toMap(),
+        'updatedAt': FieldValue.serverTimestamp(),
+        'updatedBy': actor,
+      }, SetOptions(merge: true));
+      batch.set(_db.collection(Col.auditLog).doc(),
+          _audit(actor, 'student.update', after, before: before.toMap(), after: after.toMap()));
+    }
+    final stamp = {'updatedAt': FieldValue.serverTimestamp(), 'updatedBy': actor};
+    for (final g in removeFrom) {
+      batch.update(_db.collection(Col.groups).doc(g), {
+        'studentIds': FieldValue.arrayRemove([after.id]),
+        ...stamp,
+      });
+    }
+    for (final g in addTo) {
+      batch.update(_db.collection(Col.groups).doc(g), {
+        'studentIds': FieldValue.arrayUnion([after.id]),
+        ...stamp,
+      });
+    }
+    if (removeFrom.isNotEmpty || addTo.isNotEmpty) {
+      batch.set(_db.collection(Col.auditLog).doc(),
+          _audit(actor, 'student.groups', after, before: groupsBefore, after: groupsAfter));
+    }
+    if (!fieldsChanged && removeFrom.isEmpty && addTo.isEmpty) return;
     await batch.commit();
   }
+
+  static bool _sameMap(Map<String, Object?> a, Map<String, Object?> b) =>
+      a.length == b.length && a.entries.every((e) => b.containsKey(e.key) && b[e.key] == e.value);
 
   /// Moves [student] to [to] (e.g. a hosted student from the evening study
   /// to the morning one) with everything that follows them, in one batch:

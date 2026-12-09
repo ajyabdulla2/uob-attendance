@@ -88,6 +88,20 @@ class CoursesRepository {
     return removedTeachers;
   }
 
+  /// Live groups of every course of a stage, by course ID.
+  Stream<Map<String, List<PracticalGroup>>> watchStageGroups(String stageId) =>
+      _groups.where('stageId', isEqualTo: stageId).snapshots().map((snap) {
+        final byCourse = <String, List<PracticalGroup>>{};
+        for (final d in snap.docs) {
+          final g = PracticalGroup.fromMap(d.id, d.data());
+          (byCourse[g.courseId] ??= []).add(g);
+        }
+        for (final list in byCourse.values) {
+          list.sort((a, b) => a.name.length != b.name.length ? a.name.length.compareTo(b.name.length) : a.name.compareTo(b.name));
+        }
+        return byCourse;
+      });
+
   /// Groups of every course of a stage, by course ID (the `stageId` filter is
   /// what the rules check for a stage manager).
   Future<Map<String, List<PracticalGroup>>> fetchStageGroups(String stageId) async {

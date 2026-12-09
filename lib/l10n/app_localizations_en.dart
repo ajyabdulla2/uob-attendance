@@ -2321,6 +2321,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'student_create': 'إضافة طالب',
       'student_update': 'تعديل طالب',
       'student_transfer': 'Student moved to another stage',
+      'student_groups': 'Student groups changed',
       'notice_create': 'External letter added',
       'notice_delete': 'External letter deleted',
       'student_rename': 'University ID changed',
@@ -3426,6 +3427,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentsNoGroup => 'No group (set later)';
+
+  @override
+  String get studentsGroupsTitle => 'Practical groups';
+
+  @override
+  String get studentsGroupsAll => 'Same group in every course';
+
+  @override
+  String get studentsGroupsAllHelp =>
+      'Applied to every course that has a group with this name; any course can then be changed on its own.';
+
+  @override
+  String get studentsGroupsMissing => 'In no group';
+
+  @override
+  String get studentsGroupsNote =>
+      'The student joins the new group from now on; their earlier attendance stays in their old group\'s lectures.';
+
+  @override
+  String studentsMissingGroups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No group in $count courses',
+      one: 'No group in 1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentsFilterNoGroup(int count) {
+    return 'No group ($count)';
+  }
 
   @override
   String get studentsPhonesNote =>

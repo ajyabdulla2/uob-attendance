@@ -2309,6 +2309,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'student_create': 'إضافة طالب',
       'student_update': 'تعديل طالب',
       'student_transfer': 'نقل طالب إلى مرحلة أخرى',
+      'student_groups': 'تغيير مجاميع طالب',
       'notice_create': 'إضافة كتاب خارجي',
       'notice_delete': 'حذف كتاب خارجي',
       'student_rename': 'تغيير رقم جامعي',
@@ -3411,6 +3412,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get studentsNoGroup => 'بلا مجموعة (تُحدَّد لاحقاً)';
+
+  @override
+  String get studentsGroupsTitle => 'مجاميع العملي';
+
+  @override
+  String get studentsGroupsAll => 'المجموعة نفسها في كل المواد';
+
+  @override
+  String get studentsGroupsAllHelp =>
+      'تُطبَّق على كل مادة فيها مجموعة بهذا الاسم، ثم يمكن تغيير أي مادة وحدها.';
+
+  @override
+  String get studentsGroupsMissing => 'ليس في أي مجموعة';
+
+  @override
+  String get studentsGroupsNote =>
+      'يدخل الطالب المجموعة الجديدة من الآن، وحضوره السابق يبقى في محاضرات مجموعته القديمة.';
+
+  @override
+  String studentsMissingGroups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بلا مجموعة في $count مادة',
+      few: 'بلا مجموعة في $count مواد',
+      two: 'بلا مجموعة في مادتين',
+      one: 'بلا مجموعة في مادة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentsFilterNoGroup(int count) {
+    return 'بلا مجموعة ($count)';
+  }
 
   @override
   String get studentsPhonesNote =>
