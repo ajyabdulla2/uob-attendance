@@ -12,6 +12,7 @@ import '../../courses/domain/practical_group.dart';
 import '../application/students_providers.dart';
 import '../data/students_repository.dart';
 import '../domain/student.dart';
+import '../domain/student_groups.dart';
 
 /// «الطلبة» (admins, and a stage manager for their stages): the students of
 /// a stage, with adding one student who joined after the import (e.g.
@@ -28,12 +29,16 @@ class _StudentsScreenState extends ConsumerState<StudentsScreen> {
   StageRef? _stage;
   String _query = '';
 
+  /// Only students missing a practical group in some course.
+  bool _noGroupOnly = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final stages = ref.watch(permissionsProvider).manageableStages;
     final stage = _stage != null && stages.contains(_stage) ? _stage : stages.firstOrNull;
     final students = stage == null ? null : ref.watch(stageStudentsProvider(stage.id));
+    final stageGroups = stage == null ? null : ref.watch(stageGroupsProvider(stage.id)).value;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.studentsTitle)),
       floatingActionButton: stage == null || students?.value == null
@@ -58,7 +63,10 @@ class _StudentsScreenState extends ConsumerState<StudentsScreen> {
                     initialValue: stage,
                     decoration: InputDecoration(labelText: l10n.assignmentsPickStage, prefixIcon: const Icon(Icons.layers)),
                     items: [for (final s in stages) DropdownMenuItem(value: s, child: Text(l10n.stage(s)))],
-                    onChanged: (s) => setState(() => _stage = s),
+                    onChanged: (s) => setState(() {
+                      _stage = s;
+                      _noGroupOnly = false;
+                    }),
                   ),
                 ),
                 Padding(
@@ -73,11 +81,19 @@ class _StudentsScreenState extends ConsumerState<StudentsScreen> {
                   child: AsyncBody<List<Student>>(
                     value: students!,
                     data: (all) {
+                      // Courses with groups where each attending student is in none.
+                      final missing = <String, int>{
+                        if (stageGroups != null)
+                          for (final s in all)
+                            if (s.attendsLectures) s.id: StudentGroups.of(s.id, stageGroups).missing.length,
+                      };
+                      final noGroup = missing.values.where((n) => n > 0).length;
                       final shown = [
                         for (final s in all)
-                          if (_query.isEmpty ||
-                              ArabicText.normalizeForCompare(s.fullName).contains(_query) ||
-                              s.universityId.contains(_query))
+                          if ((_query.isEmpty ||
+                                  ArabicText.normalizeForCompare(s.fullName).contains(_query) ||
+                                  s.universityId.contains(_query)) &&
+                              (!_noGroupOnly || (missing[s.id] ?? 0) > 0))
                             s,
                       ];
                       if (all.isEmpty) {
@@ -86,18 +102,44 @@ class _StudentsScreenState extends ConsumerState<StudentsScreen> {
                       return ListView(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 88), // clear the FAB
                         children: [
-                          Text(l10n.reportStudentCount(all.length), style: Theme.of(context).textTheme.bodySmall),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(l10n.reportStudentCount(all.length),
+                                    style: Theme.of(context).textTheme.bodySmall),
+                              ),
+                              if (noGroup > 0 || _noGroupOnly)
+                                FilterChip(
+                                  key: const Key('students.noGroup'),
+                                  avatar: const Icon(Icons.group_off, size: 18),
+                                  label: Text(l10n.studentsFilterNoGroup(noGroup)),
+                                  selected: _noGroupOnly,
+                                  onSelected: (v) => setState(() => _noGroupOnly = v),
+                                ),
+                            ],
+                          ),
                           for (final s in shown)
                             Card(
                               child: ListTile(
                                 key: Key('students.row.${s.id}'),
                                 title: Text(s.fullName),
-                                subtitle: Text([
-                                  bidiIsolate(s.universityId),
-                                  if (s.section.isNotEmpty) l10n.sectionLabel(s.section),
-                                  if (s.status != StudentStatus.continuing) l10n.studentStatus(s.status),
-                                  if (s.carryOver) l10n.fieldCarryOver,
-                                ].join(' · ')),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text([
+                                      bidiIsolate(s.universityId),
+                                      if (s.section.isNotEmpty) l10n.sectionLabel(s.section),
+                                      if (s.status != StudentStatus.continuing) l10n.studentStatus(s.status),
+                                      if (s.carryOver) l10n.fieldCarryOver,
+                                    ].join(' · ')),
+                                    if ((missing[s.id] ?? 0) > 0)
+                                      Text(
+                                        l10n.studentsMissingGroups(missing[s.id]!),
+                                        key: Key('students.missing.${s.id}'),
+                                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                                      ),
+                                  ],
+                                ),
                                 trailing: const Icon(Icons.edit_outlined),
                                 onTap: () => showDialog<void>(
                                   context: context,
@@ -135,8 +177,13 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
   late StudentStatus _status = widget.student?.status ?? StudentStatus.transferredIn;
   late bool _carryOver = widget.student?.carryOver ?? false;
 
-  /// Practical course → chosen group ID (adding only).
+  /// Practical course → chosen group ID: the groups to join when adding;
+  /// when editing, the wanted groups (filled from the current ones on the
+  /// first build that has them, see [_wanted]).
   final _groups = <String, String>{};
+
+  /// Editing: the student's groups as loaded, once known.
+  StudentGroups? _loaded;
   bool _busy = false;
   String? _error;
 
@@ -173,7 +220,29 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
       if (_adding) {
         await repo.add(student, actor: actor, stageStudents: widget.stageStudents, groupIds: _groups.values.toList());
       } else {
-        await repo.update(widget.student!, student, actor: actor);
+        final loaded = _loaded;
+        final change = loaded?.changes(student.id, _groups);
+        String label(String courseId, String? groupId) {
+          if (groupId == null) return '';
+          for (final g in loaded!.byCourse[courseId]!) {
+            if (g.id == groupId) return g.name;
+          }
+          return '';
+        }
+
+        final codes = {for (final c in ref.read(stageCoursesProvider(widget.stage.id)).value ?? const <Course>[]) c.id: c.code};
+        final changed = loaded == null
+            ? const <String>[]
+            : [for (final c in loaded.byCourse.keys) if (loaded.current[c] != _groups[c]) c];
+        await repo.update(
+          widget.student!,
+          student,
+          actor: actor,
+          removeFrom: change?.removeFrom ?? const {},
+          addTo: change?.addTo ?? const {},
+          groupsBefore: {for (final c in changed) codes[c] ?? c: label(c, loaded!.current[c])},
+          groupsAfter: {for (final c in changed) codes[c] ?? c: label(c, _groups[c])},
+        );
       }
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
@@ -204,7 +273,12 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
       if (_section.isNotEmpty) _section,
     }.toList()
       ..sort();
-    final courses = _adding ? ref.watch(stageCoursesProvider(widget.stage.id)).value ?? const <Course>[] : const <Course>[];
+    final courses = ref.watch(stageCoursesProvider(widget.stage.id)).value ?? const <Course>[];
+    final stageGroups = _adding ? null : ref.watch(stageGroupsProvider(widget.stage.id)).value;
+    if (!_adding && _loaded == null && stageGroups != null) {
+      _loaded = StudentGroups.of(widget.student!.id, stageGroups);
+      _groups.addAll(_loaded!.current);
+    }
     final words = ArabicText.wordCount(_name.text);
     return AlertDialog(
       title: Text(_adding ? l10n.studentsAdd : l10n.studentsEdit),
@@ -261,7 +335,22 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
                 value: _carryOver,
                 onChanged: _busy ? null : (v) => setState(() => _carryOver = v),
               ),
+              if (!_adding)
+                _EditGroups(
+                  courses: courses,
+                  groups: _loaded,
+                  wanted: _groups,
+                  enabled: !_busy,
+                  onChanged: (courseId, groupId) => setState(() {
+                    if (groupId == null) {
+                      _groups.remove(courseId);
+                    } else {
+                      _groups[courseId] = groupId;
+                    }
+                  }),
+                ),
               // A new student joins a practical group in each practical course.
+              if (_adding)
               for (final c in courses)
                 if (c.hasPractical) _GroupPicker(course: c, value: _groups[c.id], onChanged: (g) => setState(() {
                       if (g == null) {
@@ -306,6 +395,85 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
           onPressed: _busy ? null : _save,
           child: Text(_adding ? l10n.studentsAdd : l10n.save),
         ),
+      ],
+    );
+  }
+}
+
+/// «مجاميع العملي» of a student being edited: their group in every course
+/// that has groups (a warning where they are in none), each changeable on
+/// its own, and «المجموعة نفسها في كل المواد» to set one name everywhere.
+class _EditGroups extends StatelessWidget {
+  const _EditGroups({
+    required this.courses,
+    required this.groups,
+    required this.wanted,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final List<Course> courses;
+  final StudentGroups? groups;
+  final Map<String, String> wanted;
+  final bool enabled;
+  final void Function(String courseId, String? groupId) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final g = groups;
+    if (g == null) {
+      return const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator()));
+    }
+    final withGroups = [for (final c in courses) if (g.byCourse.containsKey(c.id)) c];
+    if (withGroups.isEmpty) return const SizedBox.shrink();
+    final names = g.names;
+    // The name every course is set to, if they all agree.
+    final common = {for (final c in withGroups) g.byCourse[c.id]!.where((x) => x.id == wanted[c.id]).firstOrNull?.name};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 12),
+        Text(l10n.studentsGroupsTitle, style: theme.textTheme.titleSmall),
+        if (withGroups.length > 1 && names.isNotEmpty) ...[
+          DropdownButtonFormField<String>(
+            key: ValueKey('student.groups.all.${common.length == 1 ? common.first : ''}'),
+            initialValue: common.length == 1 ? common.first : null,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l10n.studentsGroupsAll, helperText: l10n.studentsGroupsAllHelp, helperMaxLines: 3),
+            items: [for (final n in names) DropdownMenuItem(value: n, child: Text(l10n.groupLabel(n)))],
+            onChanged: !enabled
+                ? null
+                : (n) {
+                    if (n == null) return;
+                    for (final c in withGroups) {
+                      final id = g.groupNamed(c.id, n);
+                      if (id != null) onChanged(c.id, id);
+                    }
+                  },
+          ),
+          const SizedBox(height: 4),
+        ],
+        for (final c in withGroups)
+          DropdownButtonFormField<String?>(
+            key: ValueKey('student.groups.${c.id}.${wanted[c.id]}'),
+            initialValue: wanted[c.id],
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: l10n.studentsGroupOf(c.name),
+              helperText: g.current.containsKey(c.id) ? null : l10n.studentsGroupsMissing,
+              helperStyle: TextStyle(color: theme.colorScheme.error),
+            ),
+            items: [
+              DropdownMenuItem(value: null, child: Text(l10n.studentsNoGroup)),
+              for (final x in g.byCourse[c.id]!)
+                DropdownMenuItem(value: x.id, child: Text('${l10n.groupLabel(x.name)} (${x.studentIds.length})')),
+            ],
+            onChanged: enabled ? (v) => onChanged(c.id, v) : null,
+          ),
+        const SizedBox(height: 6),
+        Text(l10n.studentsGroupsNote, style: theme.textTheme.bodySmall),
       ],
     );
   }

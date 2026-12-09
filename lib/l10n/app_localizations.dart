@@ -3864,7 +3864,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditActionLabel.
   ///
   /// In ar, this message translates to:
-  /// **'{action, select, session_missed{تسجيل محاضرة فائتة} session_exclude{جعل محاضرة غير محتسبة} session_include{إرجاع محاضرة محتسبة} record_update{تعديل حضور طالب} editRequest_reject{رفض طلب تعديل} leave_create{إضافة إجازة} leave_delete{حذف إجازة} warnings_create{إنشاء قرار} warnings_regenerate{إعادة توليد قرار} warnings_delete{حذف قرار} warnings_finalize{تحويل قرار إلى العمادة} user_create{إضافة حساب} user_update{تعديل حساب} user_approve{قبول طلب انضمام} user_reject{رفض طلب انضمام} user_rename{تغيير بريد حساب} users_delete{حذف حسابات} student_create{إضافة طالب} student_update{تعديل طالب} student_transfer{نقل طالب إلى مرحلة أخرى} notice_create{إضافة كتاب خارجي} notice_delete{حذف كتاب خارجي} student_rename{تغيير رقم جامعي} students_delete{حذف طلبة} course_rename{تغيير رمز مادة} sessions_delete{حذف محاضرات} courses_delete{حذف مواد} import_students{استيراد طلبة} import_teachers{استيراد تدريسيين} import_courses{استيراد مواد} year_update{تعديل إعدادات السنة} backup_export{نسخة احتياطية} backup_restore{استعادة نسخة احتياطية} config_update{تعديل إصدار التطبيق} other{{action}}}'**
+  /// **'{action, select, session_missed{تسجيل محاضرة فائتة} session_exclude{جعل محاضرة غير محتسبة} session_include{إرجاع محاضرة محتسبة} record_update{تعديل حضور طالب} editRequest_reject{رفض طلب تعديل} leave_create{إضافة إجازة} leave_delete{حذف إجازة} warnings_create{إنشاء قرار} warnings_regenerate{إعادة توليد قرار} warnings_delete{حذف قرار} warnings_finalize{تحويل قرار إلى العمادة} user_create{إضافة حساب} user_update{تعديل حساب} user_approve{قبول طلب انضمام} user_reject{رفض طلب انضمام} user_rename{تغيير بريد حساب} users_delete{حذف حسابات} student_create{إضافة طالب} student_update{تعديل طالب} student_transfer{نقل طالب إلى مرحلة أخرى} student_groups{تغيير مجاميع طالب} notice_create{إضافة كتاب خارجي} notice_delete{حذف كتاب خارجي} student_rename{تغيير رقم جامعي} students_delete{حذف طلبة} course_rename{تغيير رمز مادة} sessions_delete{حذف محاضرات} courses_delete{حذف مواد} import_students{استيراد طلبة} import_teachers{استيراد تدريسيين} import_courses{استيراد مواد} year_update{تعديل إعدادات السنة} backup_export{نسخة احتياطية} backup_restore{استعادة نسخة احتياطية} config_update{تعديل إصدار التطبيق} other{{action}}}'**
   String auditActionLabel(String action);
 
   /// No description provided for @deptAction.
@@ -5626,6 +5626,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بلا مجموعة (تُحدَّد لاحقاً)'**
   String get studentsNoGroup;
+
+  /// No description provided for @studentsGroupsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجاميع العملي'**
+  String get studentsGroupsTitle;
+
+  /// No description provided for @studentsGroupsAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعة نفسها في كل المواد'**
+  String get studentsGroupsAll;
+
+  /// No description provided for @studentsGroupsAllHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُطبَّق على كل مادة فيها مجموعة بهذا الاسم، ثم يمكن تغيير أي مادة وحدها.'**
+  String get studentsGroupsAllHelp;
+
+  /// No description provided for @studentsGroupsMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس في أي مجموعة'**
+  String get studentsGroupsMissing;
+
+  /// No description provided for @studentsGroupsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدخل الطالب المجموعة الجديدة من الآن، وحضوره السابق يبقى في محاضرات مجموعته القديمة.'**
+  String get studentsGroupsNote;
+
+  /// No description provided for @studentsMissingGroups.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{بلا مجموعة في مادة واحدة} =2{بلا مجموعة في مادتين} few{بلا مجموعة في {count} مواد} other{بلا مجموعة في {count} مادة}}'**
+  String studentsMissingGroups(int count);
+
+  /// No description provided for @studentsFilterNoGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا مجموعة ({count})'**
+  String studentsFilterNoGroup(int count);
 
   /// No description provided for @studentsPhonesNote.
   ///

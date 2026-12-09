@@ -18,3 +18,8 @@ final courseGroupsProvider =
     StreamProvider.autoDispose.family<List<PracticalGroup>, ({String courseId, String stageId})>(
   (ref, key) => ref.watch(coursesRepositoryProvider).watchGroups(courseId: key.courseId, stageId: key.stageId),
 );
+
+/// Every practical group of a stage, by course ID («مجاميع الطالب»).
+final stageGroupsProvider = StreamProvider.autoDispose.family<Map<String, List<PracticalGroup>>, String>(
+  (ref, stageId) => ref.watch(coursesRepositoryProvider).watchStageGroups(stageId),
+);

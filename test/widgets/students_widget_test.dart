@@ -128,5 +128,61 @@ void main() {
     expect((await env.db.doc('students/300').get()).data()!['stageId'], stage.id);
     expect(find.byKey(const Key('student.transfer')), findsNothing, reason: 'both dialogs closed');
   });
-}
 
+  testWidgets('a student missing from the practical groups is flagged and put into one group in every course', (tester) async {
+    final db = await seed();
+    final os = Course(code: 'CS202', name: 'نظم التشغيل', stage: stage, semester: 1, units: 2, hasPractical: true);
+    await db.doc('courses/${os.id}').set(os.toMap());
+    for (final name in ['A', 'B']) {
+      await db.doc('groups/${os.id}__$name').set({
+        'courseId': os.id,
+        'stageId': stage.id,
+        'name': name,
+        'studentIds': name == 'A' ? ['100'] : <String>[],
+      });
+    }
+    await db.doc('students/101').set(Student(universityId: '101', fullName: 'مريم كاظم علي حسين', stage: stage).toMap());
+    await db.doc('groups/${course.id}__A').update({'studentIds': ['101']});
+    await db.doc('groups/${os.id}__B').update({'studentIds': ['101']});
+    final env = await pumpApp(
+      tester,
+      firestore: db,
+      user: MockUser(email: sm, isEmailVerified: true),
+      profile: AppUser(email: sm, name: 'مسؤول', roles: const {UserRole.stageManager}, stageScopes: [stage.id]),
+    );
+    final tile = find.byKey(const Key('home.students'));
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+
+    // 100 is in no group of CS201; 101 is in one group of each course.
+    expect(find.byKey(const Key('students.missing.100')), findsOneWidget);
+    expect(find.byKey(const Key('students.missing.101')), findsNothing);
+    await tester.tap(find.byKey(const Key('students.noGroup')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('students.row.101')), findsNothing, reason: 'only students missing a group');
+
+    await tester.tap(find.byKey(const Key('students.row.100')));
+    await tester.pumpAndSettle();
+    expect(find.text('ليس في أي مجموعة'), findsOneWidget);
+    // «المجموعة نفسها في كل المواد» → B.
+    await tester.tap(find.byKey(const ValueKey('student.groups.all.')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('مجموعة B').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('student.save')));
+    await tester.pumpAndSettle();
+
+    Future<List<Object?>> ids(String id) async => (await env.db.doc('groups/$id').get()).data()!['studentIds'] as List;
+    expect(await ids('${course.id}__B'), ['100']);
+    expect(await ids('${os.id}__B'), ['101', '100']);
+    expect(await ids('${os.id}__A'), isEmpty, reason: 'moved out of A');
+    expect(await ids('${course.id}__A'), ['101']);
+    final audit = [for (final d in (await env.db.collection('auditLog').get()).docs) d.data()];
+    expect(audit.single['action'], 'student.groups', reason: 'no field changed, so no student.update');
+    expect(audit.single['before'], {'CS201': '', 'CS202': 'A'});
+    expect(audit.single['after'], {'CS201': 'B', 'CS202': 'B'});
+    expect(find.byKey(const Key('students.missing.100')), findsNothing);
+  });
+}

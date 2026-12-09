@@ -2,8 +2,8 @@
 // practical group's member list and an audit entry in one batch.
 import { describe, it, before, beforeEach, after } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { arrayUnion, collection, doc, getDoc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
-import { createEnv, seed, as, student, SUPER, SM3, T1, GROUP_A } from './helpers.js';
+import { arrayRemove, arrayUnion, collection, doc, getDoc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
+import { createEnv, seed, as, student, SUPER, SM3, T1, T2, GROUP_A } from './helpers.js';
 
 let env;
 before(async () => { env = await createEnv(); });
@@ -81,5 +81,43 @@ describe('moving a student to another stage', () => {
     await assertFails(transferBatch(as(env, SM3), SM3, '2001', '1-evening', '3-morning'));
     await assertFails(transferBatch(as(env, T1), T1, '1001', '3-morning', '1-evening'));
     await assertSucceeds(transferBatch(as(env, SUPER), SUPER, '1001', '3-morning', '1-evening', { leaveId: 'leave-1' }));
+  });
+});
+
+// «مجاميع العملي» in the student dialog (StudentsRepository.update): out of
+// one group, into another, and a `student.groups` audit entry, in one batch.
+describe('changing a student\'s practical groups', () => {
+  const GROUP_B = 'CS301_3-morning__B';
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'groups', GROUP_B), {
+        courseId: 'CS301_3-morning', stageId: '3-morning', name: 'B', studentIds: [],
+      });
+    });
+  });
+
+  function moveBatch(db, actor, id, from, to, stageId) {
+    const batch = writeBatch(db);
+    const stamp = { updatedAt: serverTimestamp(), updatedBy: actor };
+    if (from) batch.update(doc(db, 'groups', from), { studentIds: arrayRemove(id), ...stamp });
+    batch.update(doc(db, 'groups', to), { studentIds: arrayUnion(id), ...stamp });
+    batch.set(doc(collection(db, 'auditLog')), {
+      actor, action: 'student.groups', targetPath: `students/${id}`, stageId,
+      before: { CS301: from ? 'A' : '' }, after: { CS301: 'B' }, at: serverTimestamp(), departmentId: 'cs',
+    });
+    return batch.commit();
+  }
+
+  it('a stage manager moves a student of their stage from A to B', async () => {
+    await assertSucceeds(moveBatch(as(env, SM3), SM3, '1001', GROUP_A, GROUP_B, '3-morning'));
+  });
+
+  it('an admin puts a student with no group into one', async () => {
+    await assertSucceeds(moveBatch(as(env, SUPER), SUPER, '3009', null, GROUP_B, '3-morning'));
+  });
+
+  it('a teacher cannot change groups, nor a stage manager of another stage', async () => {
+    await assertFails(moveBatch(as(env, T1), T1, '1001', GROUP_A, GROUP_B, '3-morning'));
+    await assertFails(moveBatch(as(env, T2), T2, '1001', GROUP_A, GROUP_B, '3-morning'));
   });
 });

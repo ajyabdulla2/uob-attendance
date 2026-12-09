@@ -1750,7 +1750,7 @@
   "auditEnd": "نهاية السجل",
   "auditBefore": "قبل",
   "auditAfter": "بعد",
-  "auditActionLabel": "{action, select, session_missed{تسجيل محاضرة فائتة} session_exclude{جعل محاضرة غير محتسبة} session_include{إرجاع محاضرة محتسبة} record_update{تعديل حضور طالب} editRequest_reject{رفض طلب تعديل} leave_create{إضافة إجازة} leave_delete{حذف إجازة} warnings_create{إنشاء قرار} warnings_regenerate{إعادة توليد قرار} warnings_delete{حذف قرار} warnings_finalize{تحويل قرار إلى العمادة} user_create{إضافة حساب} user_update{تعديل حساب} user_approve{قبول طلب انضمام} user_reject{رفض طلب انضمام} user_rename{تغيير بريد حساب} users_delete{حذف حسابات} student_create{إضافة طالب} student_update{تعديل طالب} student_transfer{نقل طالب إلى مرحلة أخرى} notice_create{إضافة كتاب خارجي} notice_delete{حذف كتاب خارجي} student_rename{تغيير رقم جامعي} students_delete{حذف طلبة} course_rename{تغيير رمز مادة} sessions_delete{حذف محاضرات} courses_delete{حذف مواد} import_students{استيراد طلبة} import_teachers{استيراد تدريسيين} import_courses{استيراد مواد} year_update{تعديل إعدادات السنة} backup_export{نسخة احتياطية} backup_restore{استعادة نسخة احتياطية} config_update{تعديل إصدار التطبيق} other{{action}}}",
+  "auditActionLabel": "{action, select, session_missed{تسجيل محاضرة فائتة} session_exclude{جعل محاضرة غير محتسبة} session_include{إرجاع محاضرة محتسبة} record_update{تعديل حضور طالب} editRequest_reject{رفض طلب تعديل} leave_create{إضافة إجازة} leave_delete{حذف إجازة} warnings_create{إنشاء قرار} warnings_regenerate{إعادة توليد قرار} warnings_delete{حذف قرار} warnings_finalize{تحويل قرار إلى العمادة} user_create{إضافة حساب} user_update{تعديل حساب} user_approve{قبول طلب انضمام} user_reject{رفض طلب انضمام} user_rename{تغيير بريد حساب} users_delete{حذف حسابات} student_create{إضافة طالب} student_update{تعديل طالب} student_transfer{نقل طالب إلى مرحلة أخرى} student_groups{تغيير مجاميع طالب} notice_create{إضافة كتاب خارجي} notice_delete{حذف كتاب خارجي} student_rename{تغيير رقم جامعي} students_delete{حذف طلبة} course_rename{تغيير رمز مادة} sessions_delete{حذف محاضرات} courses_delete{حذف مواد} import_students{استيراد طلبة} import_teachers{استيراد تدريسيين} import_courses{استيراد مواد} year_update{تعديل إعدادات السنة} backup_export{نسخة احتياطية} backup_restore{استعادة نسخة احتياطية} config_update{تعديل إصدار التطبيق} other{{action}}}",
   "@auditActionLabel": {
     "placeholders": {
       "action": {
@@ -2358,6 +2358,15 @@
   "studentsGroupOf": "مجموعة العملي: {course}",
   "@studentsGroupOf": {"placeholders": {"course": {"type": "String"}}},
   "studentsNoGroup": "بلا مجموعة (تُحدَّد لاحقاً)",
+  "studentsGroupsTitle": "مجاميع العملي",
+  "studentsGroupsAll": "المجموعة نفسها في كل المواد",
+  "studentsGroupsAllHelp": "تُطبَّق على كل مادة فيها مجموعة بهذا الاسم، ثم يمكن تغيير أي مادة وحدها.",
+  "studentsGroupsMissing": "ليس في أي مجموعة",
+  "studentsGroupsNote": "يدخل الطالب المجموعة الجديدة من الآن، وحضوره السابق يبقى في محاضرات مجموعته القديمة.",
+  "studentsMissingGroups": "{count, plural, =1{بلا مجموعة في مادة واحدة} =2{بلا مجموعة في مادتين} few{بلا مجموعة في {count} مواد} other{بلا مجموعة في {count} مادة}}",
+  "@studentsMissingGroups": {"placeholders": {"count": {"type": "int"}}},
+  "studentsFilterNoGroup": "بلا مجموعة ({count})",
+  "@studentsFilterNoGroup": {"placeholders": {"count": {"type": "int"}}},
   "studentsPhonesNote": "يظهر الطالب في هواتف التدريسيين بعد مزامنتها (مرة يومياً، أو فوراً بـ«مزامنة الآن»).",
   "studentsAdded": "أُضيف {name}.",
   "@studentsAdded": {"placeholders": {"name": {"type": "String"}}},
