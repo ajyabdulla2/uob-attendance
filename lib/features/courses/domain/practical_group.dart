@@ -10,6 +10,7 @@ final class PracticalGroup {
     required this.stageId,
     required this.name,
     this.studentIds = const [],
+    this.section = '',
     this.departmentId = AppConfig.departmentId,
   });
 
@@ -19,6 +20,11 @@ final class PracticalGroup {
   /// A, B, C…
   final String name;
   final List<String> studentIds;
+
+  /// The section (الشعبة) the group was made for by «توزيع المجاميع داخل
+  /// كل شعبة»; empty for groups of the whole stage. Only shown and used to
+  /// suggest groups — membership is [studentIds].
+  final String section;
   final String departmentId;
 
   String get id => DocIds.group(courseId, name);
@@ -28,6 +34,7 @@ final class PracticalGroup {
         stageId: Fs.str(map['stageId']),
         name: Fs.str(map['name']),
         studentIds: Fs.strings(map['studentIds']),
+        section: Fs.str(map['section']),
         departmentId: Fs.str(map['departmentId'], AppConfig.departmentId),
       );
 
@@ -36,6 +43,7 @@ final class PracticalGroup {
         'stageId': stageId,
         'name': name,
         'studentIds': studentIds,
+        if (section.isNotEmpty) 'section': section,
         'departmentId': departmentId,
       };
 
@@ -44,6 +52,7 @@ final class PracticalGroup {
         stageId: stageId,
         name: name,
         studentIds: studentIds ?? this.studentIds,
+        section: section,
         departmentId: departmentId,
       );
 

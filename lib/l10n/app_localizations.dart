@@ -1910,6 +1910,54 @@ abstract class AppLocalizations {
   /// **'لا تغييرات منذ آخر حفظ.'**
   String get recordNothingChanged;
 
+  /// No description provided for @groupInSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموعة {name} · شعبة {section}'**
+  String groupInSection(String name, String section);
+
+  /// No description provided for @studentsGroupsChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المجموعة'**
+  String get studentsGroupsChoose;
+
+  /// No description provided for @studentsGroupsPickInSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مجموعته في شعبة {section}'**
+  String studentsGroupsPickInSection(String section);
+
+  /// No description provided for @assignmentsBySection.
+  ///
+  /// In ar, this message translates to:
+  /// **'داخل كل شعبة'**
+  String get assignmentsBySection;
+
+  /// No description provided for @assignmentsBySectionHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'لكل شعبة مجاميعها، أبجدياً داخل الشعبة: مثلاً A وB وC للشعبة أ، وD وE وF للشعبة ب.'**
+  String get assignmentsBySectionHelp;
+
+  /// No description provided for @assignmentsGroupCountPerSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المجاميع لكل شعبة'**
+  String get assignmentsGroupCountPerSection;
+
+  /// No description provided for @assignmentsDistributeAllCourses.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوزيع نفسه للمواد العملية الأخرى في المرحلة ({count})'**
+  String assignmentsDistributeAllCourses(int count);
+
+  /// No description provided for @assignmentsDistributedBySection.
+  ///
+  /// In ar, this message translates to:
+  /// **'وُزِّع الطلبة على {count} مجاميع في كل شعبة، في {courses} مادة.'**
+  String assignmentsDistributedBySection(int count, int courses);
+
   /// No description provided for @recordDelete.
   ///
   /// In ar, this message translates to:

@@ -38,26 +38,35 @@ class CoursesRepository {
       });
 
   /// Creates (or re-fills) groups A, B, … for [course], distributing the
-  /// attending [students] alphabetically and evenly. Groups beyond
-  /// [groupCount] are deleted together with their assignments. Returns the
-  /// teacher IDs whose practical assignments were removed.
+  /// attending [students] alphabetically and evenly — over the whole stage,
+  /// or with [bySection] [groupCount] groups in every section (أ: A, B, C —
+  /// ب: D, E, F; see [distributeBySection]). Groups beyond the new ones are
+  /// deleted together with their assignments. Returns the teacher IDs whose
+  /// practical assignments were removed.
   Future<Set<String>> distributeGroups({
     required Course course,
     required Iterable<Student> students,
     required int groupCount,
     required String actor,
+    bool bySection = false,
   }) async {
-    final distribution = distributeAlphabetically(students, groupCount);
+    final List<SectionGroup> distribution = bySection
+        ? distributeBySection(students, groupCount)
+        : [
+            for (final (i, members) in distributeAlphabetically(students, groupCount).indexed)
+              (name: PracticalGroup.nameFor(i), section: '', members: members),
+          ];
     final existing = await _groupsOf(course.id, course.stageId).get();
     final keepIds = <String>{};
     final batch = _db.batch();
 
-    for (var i = 0; i < distribution.length; i++) {
+    for (final d in distribution) {
       final group = PracticalGroup(
         courseId: course.id,
         stageId: course.stageId,
-        name: PracticalGroup.nameFor(i),
-        studentIds: [for (final s in distribution[i]) s.id],
+        name: d.name,
+        section: d.section,
+        studentIds: [for (final s in d.members) s.id],
       );
       keepIds.add(group.id);
       batch.set(_groups.doc(group.id), {

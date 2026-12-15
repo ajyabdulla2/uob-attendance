@@ -34,6 +34,39 @@ final class StudentGroups {
     return all..sort((a, b) => a.length != b.length ? a.length.compareTo(b.length) : a.compareTo(b));
   }
 
+  /// The section a group was made for (empty: the whole stage, or unknown).
+  String sectionOf(String groupId) {
+    for (final list in byCourse.values) {
+      for (final g in list) {
+        if (g.id == groupId) return g.section;
+      }
+    }
+    return '';
+  }
+
+  /// Whether some groups were made per section («داخل كل شعبة»).
+  bool get bySection => byCourse.values.any((list) => list.any((g) => g.section.isNotEmpty));
+
+  /// Group names that fit a student of [section]: the groups made for that
+  /// section and those of the whole stage — every name when the stage's
+  /// groups were not made per section or no section is chosen.
+  List<String> namesFor(String section) {
+    if (section.isEmpty || !bySection) return names;
+    final fit = {
+      for (final list in byCourse.values)
+        for (final g in list)
+          if (g.section.isEmpty || g.section == section) g.name,
+    };
+    return [for (final n in names) if (fit.contains(n)) n];
+  }
+
+  /// [wanted] without the groups made for another section than [section] —
+  /// after a move between sections those must be chosen again.
+  Map<String, String> keepInSection(Map<String, String> wanted, String section) => {
+        for (final e in wanted.entries)
+          if (sectionOf(e.value).isEmpty || sectionOf(e.value) == section) e.key: e.value,
+      };
+
   /// The group named [name] in [courseId], if it has one.
   String? groupNamed(String courseId, String name) {
     for (final g in byCourse[courseId] ?? const <PracticalGroup>[]) {

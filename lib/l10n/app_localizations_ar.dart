@@ -1063,6 +1063,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recordNothingChanged => 'لا تغييرات منذ آخر حفظ.';
 
   @override
+  String groupInSection(String name, String section) {
+    return 'مجموعة $name · شعبة $section';
+  }
+
+  @override
+  String get studentsGroupsChoose => 'اختر المجموعة';
+
+  @override
+  String studentsGroupsPickInSection(String section) {
+    return 'اختر مجموعته في شعبة $section';
+  }
+
+  @override
+  String get assignmentsBySection => 'داخل كل شعبة';
+
+  @override
+  String get assignmentsBySectionHelp =>
+      'لكل شعبة مجاميعها، أبجدياً داخل الشعبة: مثلاً A وB وC للشعبة أ، وD وE وF للشعبة ب.';
+
+  @override
+  String get assignmentsGroupCountPerSection => 'عدد المجاميع لكل شعبة';
+
+  @override
+  String assignmentsDistributeAllCourses(int count) {
+    return 'التوزيع نفسه للمواد العملية الأخرى في المرحلة ($count)';
+  }
+
+  @override
+  String assignmentsDistributedBySection(int count, int courses) {
+    return 'وُزِّع الطلبة على $count مجاميع في كل شعبة، في $courses مادة.';
+  }
+
+  @override
   String get recordDelete => 'حذف هذه المحاضرة';
 
   @override

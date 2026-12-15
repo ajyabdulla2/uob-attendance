@@ -92,6 +92,24 @@ void main() {
     });
   });
 
+  group('distributeBySection', () {
+    test('each section is split alphabetically on its own; names run on across sections', () {
+      Student s(String name, String id, String section) =>
+          Student(universityId: id, fullName: name, stage: const StageRef(1, Shift.morning), section: section);
+      final groups = distributeBySection([
+        s('هدى', '1', 'ب'), s('أحمد', '2', 'أ'), s('زينب', '3', 'أ'), s('باقر', '4', 'ب'),
+        s('حسن', '5', 'أ'), s('يوسف', '6', ''), s('مريم', '7', 'ب'),
+        Student(universityId: '8', fullName: 'محمّل', stage: const StageRef(1, Shift.morning), section: 'أ', carryOver: true),
+      ], 2);
+      expect([for (final g in groups) '${g.name}:${g.section}:${g.members.map((m) => m.id).join(',')}'], [
+        'A:أ:2,5', 'B:أ:3', // أحمد، حسن | زينب
+        'C:ب:4,7', 'D:ب:1', // باقر، مريم | هدى
+        'E::6', 'F::', // no section, after the sections
+      ]);
+      expect(() => distributeBySection(const [], 0), throwsArgumentError);
+    });
+  });
+
   group('AbsenceMath', () {
     const t = AbsenceThresholds(alert: 5, warning: 10, dismissal: 15);
 

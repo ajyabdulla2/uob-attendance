@@ -252,40 +252,65 @@ class _PracticalSection extends ConsumerWidget {
   Future<void> _distribute(BuildContext context, WidgetRef ref, int currentCount) async {
     final l10n = context.l10n;
     final students = await ref.read(studentsRepositoryProvider).watchStage(course.stageId).first;
-    final attending = students.where((s) => s.attendsLectures).length;
+    final attending = students.where((s) => s.attendsLectures).toList();
     if (!context.mounted) return;
-    if (attending == 0) {
+    if (attending.isEmpty) {
       showSnack(context, l10n.assignmentsNoStudents);
       return;
     }
-    final count = await showDialog<int>(
+    final sections = <String, int>{};
+    for (final s in attending) {
+      sections[s.section] = (sections[s.section] ?? 0) + 1;
+    }
+    final practical = [
+      for (final c in ref.read(stageCoursesProvider(course.stageId)).value ?? const <Course>[])
+        if (c.hasPractical) c,
+    ];
+    final picked = await showDialog<DistributeChoice>(
       context: context,
       builder: (_) => _DistributeDialog(
         initial: currentCount > 0 ? currentCount : 2,
         redistributing: currentCount > 0,
-        studentCount: attending,
+        studentCount: attending.length,
         stageLabel: l10n.stageId(course.stageId),
+        sections: sections,
+        otherCourses: practical.where((c) => c.id != course.id).length,
       ),
     );
-    if (count == null || !context.mounted) return;
+    if (picked == null || !context.mounted) return;
     try {
       final actor = ref.read(signedInUserProvider).id;
-      final removed = await ref.read(coursesRepositoryProvider).distributeGroups(
-            course: course,
-            students: students,
-            groupCount: count,
-            actor: actor,
-          );
+      final targets = picked.allCourses ? [course, ...practical.where((c) => c.id != course.id)] : [course];
+      final removed = <String>{};
+      for (final c in targets) {
+        removed.addAll(await ref.read(coursesRepositoryProvider).distributeGroups(
+              course: c,
+              students: students,
+              groupCount: picked.count,
+              actor: actor,
+              bySection: picked.bySection,
+            ));
+      }
       final repo = ref.read(assignmentsRepositoryProvider);
       for (final teacherId in removed) {
         await repo.syncTeachingStage(teacherId, course.stageId);
       }
-      if (context.mounted) showSnack(context, l10n.assignmentsDistributed(count));
+      if (context.mounted) {
+        showSnack(
+          context,
+          picked.bySection
+              ? l10n.assignmentsDistributedBySection(picked.count, targets.length)
+              : l10n.assignmentsDistributed(picked.count),
+        );
+      }
     } catch (e) {
       if (context.mounted) showError(context, e);
     }
   }
 }
+
+/// What «إنشاء / إعادة توزيع المجاميع» was asked to do.
+typedef DistributeChoice = ({int count, bool bySection, bool allCourses});
 
 Future<void> _save(
   BuildContext context,
@@ -445,6 +470,8 @@ class _DistributeDialog extends StatefulWidget {
     required this.redistributing,
     required this.studentCount,
     required this.stageLabel,
+    required this.sections,
+    required this.otherCourses,
   });
 
   final int initial;
@@ -452,31 +479,64 @@ class _DistributeDialog extends StatefulWidget {
   final int studentCount;
   final String stageLabel;
 
+  /// Attending students per section ('' = without a section).
+  final Map<String, int> sections;
+
+  /// Other practical courses of the stage («كل المواد العملية»).
+  final int otherCourses;
+
   @override
   State<_DistributeDialog> createState() => _DistributeDialogState();
 }
 
 class _DistributeDialogState extends State<_DistributeDialog> {
-  late int _count = widget.initial.clamp(1, 12);
+  late final bool _hasSections = widget.sections.keys.where((s) => s.isNotEmpty).length > 1;
+  // طلب القسم: a stage with sections is split within each section.
+  late bool _bySection = _hasSections;
+  late int _count = (_hasSections && !widget.redistributing ? 3 : widget.initial).clamp(1, 12);
+  bool _allCourses = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final named = widget.sections.keys.where((s) => s.isNotEmpty).toList()..sort();
+    if (widget.sections.containsKey('')) named.add('');
+    // Preview of the names each section gets.
+    final preview = <String>[];
+    if (_bySection) {
+      var n = 0;
+      for (final s in named) {
+        final names = [for (var i = 0; i < _count; i++) PracticalGroup.nameFor(n + i)];
+        n += _count;
+        preview.add('${s.isEmpty ? l10n.studentsNoSection : l10n.sectionLabel(s)} (${widget.sections[s]}): ${names.join(' · ')}');
+      }
+    } else {
+      preview.add([for (var i = 0; i < _count; i++) PracticalGroup.nameFor(i)].join(' · '));
+    }
     return AlertDialog(
       title: Text(l10n.assignmentsCreateGroups),
+      scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(l10n.assignmentsDistributeBody(widget.studentCount, widget.stageLabel)),
           if (widget.redistributing) ...[
             const SizedBox(height: 8),
-            Text(
-              l10n.assignmentsRedistributeWarning,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
+            Text(l10n.assignmentsRedistributeWarning, style: TextStyle(color: theme.colorScheme.error)),
           ],
-          const SizedBox(height: 16),
-          Text(l10n.assignmentsGroupCount),
+          if (_hasSections)
+            SwitchListTile(
+              key: const Key('distribute.bySection'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.assignmentsBySection),
+              subtitle: Text(l10n.assignmentsBySectionHelp, style: theme.textTheme.bodySmall),
+              value: _bySection,
+              onChanged: (v) => setState(() => _bySection = v),
+            ),
+          const SizedBox(height: 8),
+          Text(_bySection ? l10n.assignmentsGroupCountPerSection : l10n.assignmentsGroupCount, textAlign: TextAlign.center),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -484,19 +544,32 @@ class _DistributeDialogState extends State<_DistributeDialog> {
                 icon: const Icon(Icons.remove_circle_outline),
                 onPressed: _count > 1 ? () => setState(() => _count--) : null,
               ),
-              Text('$_count', style: Theme.of(context).textTheme.headlineSmall),
+              Text('$_count', key: const Key('distribute.count'), style: theme.textTheme.headlineSmall),
               IconButton(
                 icon: const Icon(Icons.add_circle_outline),
                 onPressed: _count < 12 ? () => setState(() => _count++) : null,
               ),
             ],
           ),
-          Text([for (var i = 0; i < _count; i++) PracticalGroup.nameFor(i)].join(' · ')),
+          for (final line in preview) Text(line, textAlign: TextAlign.center),
+          if (widget.otherCourses > 0)
+            CheckboxListTile(
+              key: const Key('distribute.allCourses'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(l10n.assignmentsDistributeAllCourses(widget.otherCourses)),
+              value: _allCourses,
+              onChanged: (v) => setState(() => _allCourses = v ?? false),
+            ),
         ],
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(context, _count), child: Text(l10n.assignmentsDistribute)),
+        FilledButton(
+          key: const Key('distribute.confirm'),
+          onPressed: () => Navigator.pop(context, (count: _count, bySection: _bySection, allCourses: _allCourses)),
+          child: Text(l10n.assignmentsDistribute),
+        ),
       ],
     );
   }

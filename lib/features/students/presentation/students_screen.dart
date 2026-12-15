@@ -263,6 +263,16 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
     }
   }
 
+  void _setSection(String section) {
+    _section = section;
+    final loaded = _loaded;
+    if (loaded == null) return;
+    final kept = loaded.keepInSection(_groups, section);
+    _groups
+      ..clear()
+      ..addAll(kept);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -274,13 +284,16 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
     }.toList()
       ..sort();
     final courses = ref.watch(stageCoursesProvider(widget.stage.id)).value ?? const <Course>[];
-    final stageGroups = _adding ? null : ref.watch(stageGroupsProvider(widget.stage.id)).value;
-    if (!_adding && _loaded == null && stageGroups != null) {
-      _loaded = StudentGroups.of(widget.student!.id, stageGroups);
+    final stageGroups = ref.watch(stageGroupsProvider(widget.stage.id)).value;
+    if (_loaded == null && stageGroups != null) {
+      _loaded = StudentGroups.of(widget.student?.id ?? '', stageGroups);
       _groups.addAll(_loaded!.current);
     }
     final words = ArabicText.wordCount(_name.text);
+    final canTransfer = !_adding && ref.watch(permissionsProvider).manageableStages.any((s) => s != widget.stage);
+    const gap = SizedBox(height: 12);
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       title: Text(_adding ? l10n.studentsAdd : l10n.studentsEdit),
       content: SizedBox(
         width: 420,
@@ -289,7 +302,30 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.stage(widget.stage), style: theme.textTheme.bodySmall),
+              // «نقل إلى مرحلة أخرى» beside the stage it changes; not among
+              // the actions, where three buttons do not fit a phone's width.
+              Row(
+                children: [
+                  Expanded(child: Text(l10n.stage(widget.stage), style: theme.textTheme.bodySmall)),
+                  if (canTransfer)
+                    TextButton.icon(
+                      key: const Key('student.transfer'),
+                      icon: const Icon(Icons.swap_horiz),
+                      label: Text(l10n.transferAction),
+                      onPressed: _busy
+                          ? null
+                          : () async {
+                              final navigator = Navigator.of(context);
+                              final moved = await showDialog<bool>(
+                                context: context,
+                                builder: (_) => TransferDialog(student: widget.student!),
+                              );
+                              if (moved == true) navigator.pop();
+                            },
+                    ),
+                ],
+              ),
+              gap,
               TextField(
                 key: const Key('student.id'),
                 controller: _id,
@@ -297,6 +333,7 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
                 textDirection: TextDirection.ltr,
                 decoration: InputDecoration(labelText: l10n.fieldUniversityId),
               ),
+              gap,
               TextField(
                 key: const Key('student.name'),
                 controller: _name,
@@ -307,20 +344,27 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
                 ),
                 onChanged: (_) => setState(() {}),
               ),
-              if (sections.isNotEmpty)
+              if (sections.isNotEmpty) ...[
+                gap,
                 DropdownButtonFormField<String>(
                   key: const Key('student.section'),
                   initialValue: _section,
+                  isExpanded: true,
                   decoration: InputDecoration(labelText: l10n.fieldSection),
                   items: [
                     DropdownMenuItem(value: '', child: Text(l10n.studentsNoSection)),
                     for (final s in sections) DropdownMenuItem(value: s, child: Text(l10n.sectionLabel(s))),
                   ],
-                  onChanged: _busy ? null : (v) => setState(() => _section = v ?? ''),
+                  // Moving to another section: groups made for the old one
+                  // must be chosen again (طلب القسم: النقل بين الشعبتين).
+                  onChanged: _busy ? null : (v) => setState(() => _setSection(v ?? '')),
                 ),
+              ],
+              gap,
               DropdownButtonFormField<StudentStatus>(
                 key: const Key('student.status'),
                 initialValue: _status,
+                isExpanded: true,
                 decoration: InputDecoration(labelText: l10n.fieldStatus),
                 items: [
                   for (final s in StudentStatus.values) DropdownMenuItem(value: s, child: Text(l10n.studentStatus(s))),
@@ -335,30 +379,22 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
                 value: _carryOver,
                 onChanged: _busy ? null : (v) => setState(() => _carryOver = v),
               ),
-              if (!_adding)
-                _EditGroups(
-                  courses: courses,
-                  groups: _loaded,
-                  wanted: _groups,
-                  enabled: !_busy,
-                  onChanged: (courseId, groupId) => setState(() {
-                    if (groupId == null) {
-                      _groups.remove(courseId);
-                    } else {
-                      _groups[courseId] = groupId;
-                    }
-                  }),
-                ),
-              // A new student joins a practical group in each practical course.
-              if (_adding)
-              for (final c in courses)
-                if (c.hasPractical) _GroupPicker(course: c, value: _groups[c.id], onChanged: (g) => setState(() {
-                      if (g == null) {
-                        _groups.remove(c.id);
-                      } else {
-                        _groups[c.id] = g;
-                      }
-                    })),
+              GroupChooser(
+                courses: courses,
+                groups: _loaded,
+                wanted: _groups,
+                section: _section,
+                showMissing: !_adding,
+                note: _adding ? null : l10n.studentsGroupsNote,
+                enabled: !_busy,
+                onChanged: (courseId, groupId) => setState(() {
+                  if (groupId == null) {
+                    _groups.remove(courseId);
+                  } else {
+                    _groups[courseId] = groupId;
+                  }
+                }),
+              ),
               if (_adding) ...[
                 const SizedBox(height: 8),
                 Text(l10n.studentsPhonesNote, style: theme.textTheme.bodySmall),
@@ -372,23 +408,6 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
         ),
       ),
       actions: [
-        if (!_adding &&
-            ref.watch(permissionsProvider).manageableStages.any((s) => s != widget.stage))
-          TextButton.icon(
-            key: const Key('student.transfer'),
-            icon: const Icon(Icons.swap_horiz),
-            label: Text(l10n.transferAction),
-            onPressed: _busy
-                ? null
-                : () async {
-                    final navigator = Navigator.of(context);
-                    final moved = await showDialog<bool>(
-                      context: context,
-                      builder: (_) => TransferDialog(student: widget.student!),
-                    );
-                    if (moved == true) navigator.pop();
-                  },
-          ),
         TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
           key: const Key('student.save'),
@@ -400,23 +419,39 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
   }
 }
 
-/// «مجاميع العملي» of a student being edited: their group in every course
-/// that has groups (a warning where they are in none), each changeable on
-/// its own, and «المجموعة نفسها في كل المواد» to set one name everywhere.
-class _EditGroups extends StatelessWidget {
-  const _EditGroups({
+/// «مجاميع العملي» of one student in a stage: their group in every course
+/// that has groups, each changeable on its own, and «المجموعة نفسها في كل
+/// المواد» to set one name everywhere. With groups made per section, those of
+/// [section] are offered (and labelled with their section). Used to add,
+/// edit and transfer a student. Each course gets its own line for its name,
+/// so long names neither get cut nor run into the field above.
+class GroupChooser extends StatelessWidget {
+  const GroupChooser({
+    super.key,
     required this.courses,
     required this.groups,
     required this.wanted,
+    required this.section,
     required this.enabled,
     required this.onChanged,
+    this.showMissing = false,
+    this.note,
+    this.keyPrefix = 'student.groups',
   });
 
   final List<Course> courses;
+
+  /// The stage's groups (null while loading).
   final StudentGroups? groups;
   final Map<String, String> wanted;
+  final String section;
   final bool enabled;
   final void Function(String courseId, String? groupId) onChanged;
+
+  /// Flag courses where the student is in no group now (editing).
+  final bool showMissing;
+  final String? note;
+  final String keyPrefix;
 
   @override
   Widget build(BuildContext context) {
@@ -428,21 +463,42 @@ class _EditGroups extends StatelessWidget {
     }
     final withGroups = [for (final c in courses) if (g.byCourse.containsKey(c.id)) c];
     if (withGroups.isEmpty) return const SizedBox.shrink();
-    final names = g.names;
+    final names = g.namesFor(section);
+    String sectionOfName(String name) {
+      for (final list in g.byCourse.values) {
+        for (final x in list) {
+          if (x.name == name && x.section.isNotEmpty) return x.section;
+        }
+      }
+      return '';
+    }
+
+    String nameLabel(String name, String groupSection) =>
+        groupSection.isEmpty ? l10n.groupLabel(name) : l10n.groupInSection(name, groupSection);
     // The name every course is set to, if they all agree.
     final common = {for (final c in withGroups) g.byCourse[c.id]!.where((x) => x.id == wanted[c.id]).firstOrNull?.name};
+    const dense = InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         Text(l10n.studentsGroupsTitle, style: theme.textTheme.titleSmall),
         if (withGroups.length > 1 && names.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(l10n.studentsGroupsAll, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
           DropdownButtonFormField<String>(
-            key: ValueKey('student.groups.all.${common.length == 1 ? common.first : ''}'),
-            initialValue: common.length == 1 ? common.first : null,
+            key: ValueKey('$keyPrefix.all.${common.length == 1 ? common.first ?? '' : ''}'),
+            initialValue: common.length == 1 && names.contains(common.first) ? common.first : null,
             isExpanded: true,
-            decoration: InputDecoration(labelText: l10n.studentsGroupsAll, helperText: l10n.studentsGroupsAllHelp, helperMaxLines: 3),
-            items: [for (final n in names) DropdownMenuItem(value: n, child: Text(l10n.groupLabel(n)))],
+            decoration: dense.copyWith(
+              hintText: l10n.studentsGroupsChoose,
+              helperText: l10n.studentsGroupsAllHelp,
+              helperMaxLines: 3,
+            ),
+            items: [
+              for (final n in names) DropdownMenuItem(value: n, child: Text(nameLabel(n, sectionOfName(n)))),
+            ],
             onChanged: !enabled
                 ? null
                 : (n) {
@@ -453,57 +509,57 @@ class _EditGroups extends StatelessWidget {
                     }
                   },
           ),
-          const SizedBox(height: 4),
         ],
-        for (final c in withGroups)
+        for (final c in withGroups) ...[
+          const SizedBox(height: 12),
+          Text(
+            c.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
           DropdownButtonFormField<String?>(
-            key: ValueKey('student.groups.${c.id}.${wanted[c.id]}'),
+            key: ValueKey('$keyPrefix.${c.id}.${wanted[c.id]}'),
             initialValue: wanted[c.id],
             isExpanded: true,
-            decoration: InputDecoration(
-              labelText: l10n.studentsGroupOf(c.name),
-              helperText: g.current.containsKey(c.id) ? null : l10n.studentsGroupsMissing,
+            decoration: dense.copyWith(
+              helperText: wanted[c.id] != null
+                  ? null
+                  : showMissing && !g.current.containsKey(c.id)
+                      ? l10n.studentsGroupsMissing
+                      : g.bySection && section.isNotEmpty
+                          ? l10n.studentsGroupsPickInSection(section)
+                          : null,
+              helperMaxLines: 2,
               helperStyle: TextStyle(color: theme.colorScheme.error),
             ),
             items: [
               DropdownMenuItem(value: null, child: Text(l10n.studentsNoGroup)),
-              for (final x in g.byCourse[c.id]!)
-                DropdownMenuItem(value: x.id, child: Text('${l10n.groupLabel(x.name)} (${x.studentIds.length})')),
+              for (final x in _ordered(g.byCourse[c.id]!))
+                DropdownMenuItem(
+                  value: x.id,
+                  child: Text('${nameLabel(x.name, x.section)} (${x.studentIds.length})', overflow: TextOverflow.ellipsis),
+                ),
             ],
             onChanged: enabled ? (v) => onChanged(c.id, v) : null,
           ),
-        const SizedBox(height: 6),
-        Text(l10n.studentsGroupsNote, style: theme.textTheme.bodySmall),
+        ],
+        if (note != null) ...[
+          const SizedBox(height: 8),
+          Text(note!, style: theme.textTheme.bodySmall),
+        ],
       ],
     );
   }
-}
 
-class _GroupPicker extends ConsumerWidget {
-  const _GroupPicker({required this.course, required this.value, required this.onChanged});
-
-  final Course course;
-  final String? value;
-  final ValueChanged<String?> onChanged;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final groups = ref.watch(courseGroupsProvider((courseId: course.id, stageId: course.stageId))).value ??
-        const <PracticalGroup>[];
-    if (groups.isEmpty) return const SizedBox.shrink();
-    return DropdownButtonFormField<String?>(
-      key: Key('student.group.${course.id}'),
-      initialValue: value,
-      isExpanded: true,
-      decoration: InputDecoration(labelText: l10n.studentsGroupOf(course.name)),
-      items: [
-        DropdownMenuItem(value: null, child: Text(l10n.studentsNoGroup)),
-        for (final g in groups)
-          DropdownMenuItem(value: g.id, child: Text('${l10n.groupLabel(g.name)} (${g.studentIds.length})')),
-      ],
-      onChanged: onChanged,
-    );
+  /// The groups of the chosen section first.
+  List<PracticalGroup> _ordered(List<PracticalGroup> list) {
+    if (section.isEmpty) return list;
+    return [
+      ...list.where((x) => x.section == section),
+      ...list.where((x) => x.section != section),
+    ];
   }
 }
 
@@ -567,7 +623,11 @@ class _TransferDialogState extends ConsumerState<TransferDialog> {
     final students = to == null ? const <Student>[] : ref.watch(stageStudentsProvider(to.id)).value ?? const <Student>[];
     final sections = {for (final s in students) if (s.section.isNotEmpty) s.section}.toList()..sort();
     final courses = to == null ? const <Course>[] : ref.watch(stageCoursesProvider(to.id)).value ?? const <Course>[];
+    final stageGroups = to == null ? null : ref.watch(stageGroupsProvider(to.id)).value;
+    final groups = stageGroups == null ? null : StudentGroups.of(widget.student.id, stageGroups);
+    const gap = SizedBox(height: 12);
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       title: Text(l10n.transferTitle),
       content: SizedBox(
         width: 420,
@@ -578,7 +638,7 @@ class _TransferDialogState extends ConsumerState<TransferDialog> {
             children: [
               Text(widget.student.fullName, style: theme.textTheme.titleSmall),
               Text(l10n.transferFrom(l10n.stage(from)), style: theme.textTheme.bodySmall),
-              const SizedBox(height: 8),
+              gap,
               DropdownButtonFormField<StageRef>(
                 key: const Key('transfer.stage'),
                 initialValue: to,
@@ -593,30 +653,45 @@ class _TransferDialogState extends ConsumerState<TransferDialog> {
                           _groups.clear();
                         }),
               ),
-              if (sections.isNotEmpty)
+              if (sections.isNotEmpty) ...[
+                gap,
                 DropdownButtonFormField<String>(
                   key: ValueKey('transfer.section.${to?.id}'),
                   initialValue: sections.contains(_section) ? _section : '',
+                  isExpanded: true,
                   decoration: InputDecoration(labelText: l10n.fieldSection),
                   items: [
                     DropdownMenuItem(value: '', child: Text(l10n.studentsNoSection)),
                     for (final s in sections) DropdownMenuItem(value: s, child: Text(l10n.sectionLabel(s))),
                   ],
-                  onChanged: _busy ? null : (v) => setState(() => _section = v ?? ''),
+                  onChanged: _busy
+                      ? null
+                      : (v) => setState(() {
+                            _section = v ?? '';
+                            if (groups != null) {
+                              final kept = groups.keepInSection(_groups, _section);
+                              _groups
+                                ..clear()
+                                ..addAll(kept);
+                            }
+                          }),
                 ),
-              for (final c in courses)
-                if (c.hasPractical)
-                  _GroupPicker(
-                    course: c,
-                    value: _groups[c.id],
-                    onChanged: (g) => setState(() {
-                      if (g == null) {
-                        _groups.remove(c.id);
-                      } else {
-                        _groups[c.id] = g;
-                      }
-                    }),
-                  ),
+              ],
+              GroupChooser(
+                courses: courses,
+                groups: groups,
+                wanted: _groups,
+                section: _section,
+                enabled: !_busy,
+                keyPrefix: 'transfer.groups',
+                onChanged: (courseId, groupId) => setState(() {
+                  if (groupId == null) {
+                    _groups.remove(courseId);
+                  } else {
+                    _groups[courseId] = groupId;
+                  }
+                }),
+              ),
               const SizedBox(height: 8),
               Text(l10n.transferHelp, style: theme.textTheme.bodySmall),
             ],
