@@ -469,6 +469,19 @@ class AppDatabase extends _$AppDatabase {
   Future<void> deleteBatch(String batchId) =>
       (delete(outboxEntries)..where((t) => t.batchId.equals(batchId))).go();
 
+  /// Removes every queued save of [sessionId] (its batches are
+  /// `sessionId#micros`; compared exactly, since `_` is a LIKE wildcard).
+  Future<void> deleteWritesOfSession(String sessionId) async {
+    final batches = await (selectOnly(outboxEntries, distinct: true)
+          ..addColumns([outboxEntries.batchId])
+          ..where(outboxEntries.batchId.like('$sessionId#%')))
+        .map((r) => r.read(outboxEntries.batchId)!)
+        .get();
+    for (final b in batches) {
+      if (b.split('#').first == sessionId) await deleteBatch(b);
+    }
+  }
+
   /// Removes the local copy of a session (the next download restores the
   /// server's version).
   Future<void> deleteLocalSession(String sessionId) => transaction(() async {

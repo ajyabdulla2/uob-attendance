@@ -19,6 +19,7 @@ import '../../leaves/domain/leave.dart';
 import '../../stats/domain/absence_summary.dart';
 import '../../students/domain/student.dart';
 import '../data/attendance_store.dart';
+import '../data/lecture_deleter.dart';
 import '../data/outbox_uploader.dart';
 import '../data/teacher_data_sync.dart';
 import '../domain/attendance_session.dart';
@@ -30,6 +31,11 @@ final localFirstProvider = Provider<bool>((ref) => !kIsWeb);
 
 final attendanceStoreProvider = Provider<AttendanceStore>(
   (ref) => AttendanceStore(ref.watch(appDatabaseProvider)),
+);
+
+/// A teacher deletes a lecture recorded by mistake (see [LectureDeleter]).
+final lectureDeleterProvider = Provider<LectureDeleter>(
+  (ref) => LectureDeleter(ref.watch(appDatabaseProvider), ref.watch(firestoreProvider)),
 );
 
 final teacherDataSyncProvider = Provider<TeacherDataSync>(

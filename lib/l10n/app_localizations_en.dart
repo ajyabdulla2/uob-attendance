@@ -1067,6 +1067,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordNothingChanged => 'No changes since the last save.';
 
   @override
+  String get recordDelete => 'Delete this lecture';
+
+  @override
+  String get recordDeleteTitle => 'Delete this lecture?';
+
+  @override
+  String recordDeleteBody(int lecture, String date) {
+    return 'Lecture $lecture on $date and its attendance are deleted from this phone and the server, and its absences no longer count. Use it for a lecture recorded by mistake. This cannot be undone and needs an internet connection.';
+  }
+
+  @override
+  String get recordDeleteConfirm => 'Delete';
+
+  @override
+  String get recordDeleted => 'Lecture deleted.';
+
+  @override
+  String get recordDeleteOffline =>
+      'Deleting a lecture needs an internet connection. Try again when online.';
+
+  @override
+  String get recordDeleteBusy => 'Syncing now. Try again in a moment.';
+
+  @override
+  String get recordDeleteLocked =>
+      'This lecture is locked; only the stage manager or the department can delete it.';
+
+  @override
   String get recordConfirmTitle => 'Review before saving';
 
   @override
@@ -2318,8 +2346,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'user_reject': 'Join request rejected',
       'user_rename': 'Account e-mail changed',
       'users_delete': 'Accounts deleted',
-      'student_create': 'إضافة طالب',
-      'student_update': 'تعديل طالب',
+      'student_create': 'Student added',
+      'student_update': 'Student edited',
       'student_transfer': 'Student moved to another stage',
       'student_groups': 'Student groups changed',
       'notice_create': 'External letter added',
@@ -2327,6 +2355,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'student_rename': 'University ID changed',
       'students_delete': 'Students deleted',
       'course_rename': 'Course code changed',
+      'session_delete': 'Lecture deleted',
       'sessions_delete': 'Lectures deleted',
       'courses_delete': 'Courses deleted',
       'import_students': 'Students imported',

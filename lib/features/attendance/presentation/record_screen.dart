@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,6 +17,7 @@ import '../../edit_requests/domain/edit_request.dart';
 import '../../students/domain/student.dart';
 import '../application/attendance_providers.dart';
 import '../data/attendance_store.dart';
+import '../data/lecture_deleter.dart';
 import '../domain/attendance_session.dart';
 import '../domain/save_plan.dart';
 
@@ -272,6 +274,43 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     }
   }
 
+  Future<void> _delete(AttendanceSession existing) async {
+    final l10n = context.l10n;
+    final m = MaterialLocalizations.of(context);
+    if (ref.read(syncControllerProvider).running) {
+      showSnack(context, l10n.recordDeleteBusy);
+      return;
+    }
+    final ok = await confirmDialog(
+      context,
+      title: l10n.recordDeleteTitle,
+      body: l10n.recordDeleteBody(existing.lectureNo, m.formatMediumDate(existing.date)),
+      confirmLabel: l10n.recordDeleteConfirm,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await ref.read(lectureDeleterProvider).delete(existing, actor: ref.read(signedInUserProvider).id);
+      if (!mounted) return;
+      _select(lectureNo: null);
+      showSnack(context, l10n.recordDeleted);
+    } on LectureDeleteRefused {
+      if (mounted) showSnack(context, l10n.recordDeleteLocked);
+    } on FirebaseException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'unavailable' || e.code == 'deadline-exceeded') {
+        showSnack(context, l10n.recordDeleteOffline);
+      } else {
+        showError(context, e);
+      }
+    } on Object catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -288,7 +327,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     final students = ref.watch(classStudentsProvider(widget.assignmentId));
     final sessions = ref.watch(classSessionsProvider(widget.assignmentId));
 
-    Widget scaffold(Widget body, {Widget? bottom}) => PopScope(
+    Widget scaffold(Widget body, {Widget? bottom, List<Widget>? actions}) => PopScope(
           canPop: !_dirty,
           onPopInvokedWithResult: (didPop, _) async {
             if (didPop) return;
@@ -297,6 +336,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           child: Scaffold(
             appBar: AppBar(
               title: Text(a == null ? l10n.recordAction : (a.courseName.isEmpty ? a.courseId : a.courseName)),
+              actions: actions,
               bottom: a == null
                   ? null
                   : PreferredSize(
@@ -603,6 +643,17 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           ),
         ],
       ),
+      // طلب القسم: a lecture recorded by mistake (wrong day, a lecture that
+      // did not take place) can be deleted while it is still open.
+      actions: [
+        if (existing != null && !locked)
+          IconButton(
+            key: const Key('record.delete'),
+            tooltip: l10n.recordDelete,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: _saving ? null : () => _delete(existing),
+          ),
+      ],
       bottom: Material(
         elevation: 3,
         color: theme.colorScheme.surfaceContainer,

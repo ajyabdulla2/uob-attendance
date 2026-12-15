@@ -1063,6 +1063,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recordNothingChanged => 'لا تغييرات منذ آخر حفظ.';
 
   @override
+  String get recordDelete => 'حذف هذه المحاضرة';
+
+  @override
+  String get recordDeleteTitle => 'حذف هذه المحاضرة؟';
+
+  @override
+  String recordDeleteBody(int lecture, String date) {
+    return 'تُحذف المحاضرة $lecture يوم $date مع حضورها من هذا الهاتف ومن الخادم، ولا يُحتسب غيابها. استعمله لمحاضرة سُجّلت بالخطأ. لا يمكن التراجع، ويحتاج اتصالاً بالإنترنت.';
+  }
+
+  @override
+  String get recordDeleteConfirm => 'حذف';
+
+  @override
+  String get recordDeleted => 'حُذفت المحاضرة.';
+
+  @override
+  String get recordDeleteOffline =>
+      'حذف المحاضرة يحتاج اتصالاً بالإنترنت. حاول عند توفّره.';
+
+  @override
+  String get recordDeleteBusy => 'المزامنة جارية. حاول بعد لحظات.';
+
+  @override
+  String get recordDeleteLocked =>
+      'انتهت مهلة هذه المحاضرة، فلا يحذفها إلا مسؤول المرحلة أو الإدارة.';
+
+  @override
   String get recordConfirmTitle => 'مراجعة قبل الحفظ';
 
   @override
@@ -2315,6 +2343,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'student_rename': 'تغيير رقم جامعي',
       'students_delete': 'حذف طلبة',
       'course_rename': 'تغيير رمز مادة',
+      'session_delete': 'حذف محاضرة',
       'sessions_delete': 'حذف محاضرات',
       'courses_delete': 'حذف مواد',
       'import_students': 'استيراد طلبة',

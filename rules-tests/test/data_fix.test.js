@@ -8,7 +8,7 @@ import {
 } from 'firebase/firestore';
 import {
   createEnv, seed, as, sessionData, student, users,
-  SUPER, DEPUTY, SM3, T1, T2, COURSE, COURSE_EVE, GROUP_A, THEORY_T1, PRACTICAL_T1, OPEN_SID,
+  SUPER, DEPUTY, SM3, T1, T2, COURSE, COURSE_EVE, GROUP_A, THEORY_T1, PRACTICAL_T1, OPEN_SID, LOCKED_SID,
 } from './helpers.js';
 
 let env;
@@ -243,9 +243,11 @@ describe('deleting the lectures of trial days', () => {
     await assertSucceeds(second.commit());
   });
 
-  it('a teacher cannot delete a lecture or its records', async () => {
+  // A teacher may delete their own open lecture (attendance.test.js), not
+  // a locked one: that is the department's, through this tool.
+  it('a teacher cannot delete a locked lecture or its records', async () => {
     const db = as(env, T1);
-    await assertFails(deleteDoc(doc(db, 'sessions', OPEN_SID, 'records', '1001')));
-    await assertFails(deleteDoc(doc(db, 'sessions', OPEN_SID)));
+    await assertFails(deleteDoc(doc(db, 'sessions', LOCKED_SID, 'records', '1001')));
+    await assertFails(deleteDoc(doc(db, 'sessions', LOCKED_SID)));
   });
 });
