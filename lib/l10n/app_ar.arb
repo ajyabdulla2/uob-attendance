@@ -730,6 +730,48 @@
   "recordSave": "حفظ الحضور",
   "recordSaved": "حُفظ على الهاتف، ويُرفع تلقائياً عند توفّر الاتصال.",
   "recordNothingChanged": "لا تغييرات منذ آخر حفظ.",
+  "groupInSection": "مجموعة {name} · شعبة {section}",
+  "@groupInSection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsGroupsChoose": "اختر المجموعة",
+  "studentsGroupsPickInSection": "اختر مجموعته في شعبة {section}",
+  "@studentsGroupsPickInSection": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "assignmentsBySection": "داخل كل شعبة",
+  "assignmentsBySectionHelp": "لكل شعبة مجاميعها، أبجدياً داخل الشعبة: مثلاً A وB وC للشعبة أ، وD وE وF للشعبة ب.",
+  "assignmentsGroupCountPerSection": "عدد المجاميع لكل شعبة",
+  "assignmentsDistributeAllCourses": "التوزيع نفسه للمواد العملية الأخرى في المرحلة ({count})",
+  "@assignmentsDistributeAllCourses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assignmentsDistributedBySection": "وُزِّع الطلبة على {count} مجاميع في كل شعبة، في {courses} مادة.",
+  "@assignmentsDistributedBySection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "courses": {
+        "type": "int"
+      }
+    }
+  },
   "recordDelete": "حذف هذه المحاضرة",
   "recordDeleteTitle": "حذف هذه المحاضرة؟",
   "recordDeleteBody": "تُحذف المحاضرة {lecture} يوم {date} مع حضورها من هذا الهاتف ومن الخادم، ولا يُحتسب غيابها. استعمله لمحاضرة سُجّلت بالخطأ. لا يمكن التراجع، ويحتاج اتصالاً بالإنترنت.",

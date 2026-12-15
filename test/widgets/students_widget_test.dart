@@ -58,7 +58,7 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('student.id')), '205');
     await tester.enterText(find.byKey(const Key('student.name')), 'زينب صالح مهدي حسن');
-    await tester.tap(find.byKey(Key('student.group.${course.id}')));
+    await tester.tap(find.byKey(ValueKey('student.groups.${course.id}.null')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('مجموعة B (0)').last);
     await tester.pumpAndSettle();
@@ -184,5 +184,53 @@ void main() {
     expect(audit.single['before'], {'CS201': '', 'CS202': 'A'});
     expect(audit.single['after'], {'CS201': 'B', 'CS202': 'B'});
     expect(find.byKey(const Key('students.missing.100')), findsNothing);
+  });
+
+  testWidgets('moving a student to the other section asks for a group of that section', (tester) async {
+    final db = await seed();
+    for (final (name, section, ids) in [('A', 'أ', ['100']), ('B', 'أ', <String>[]), ('C', 'ب', ['110']), ('D', 'ب', <String>[])]) {
+      await db.doc('groups/${course.id}__$name').set({
+        'courseId': course.id,
+        'stageId': stage.id,
+        'name': name,
+        'section': section,
+        'studentIds': ids,
+      });
+    }
+    await db.doc('students/110').set(Student(universityId: '110', fullName: 'حسن جاسم علي كريم', stage: stage, section: 'ب').toMap());
+    final env = await pumpApp(
+      tester,
+      firestore: db,
+      user: MockUser(email: sm, isEmailVerified: true),
+      profile: AppUser(email: sm, name: 'مسؤول', roles: const {UserRole.stageManager}, stageScopes: [stage.id]),
+    );
+    final tile = find.byKey(const Key('home.students'));
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('students.row.100')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey('student.groups.${course.id}.${course.id}__A')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('student.section')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('شعبة ب').last);
+    await tester.pumpAndSettle();
+    // The group of section أ is dropped; the student must pick one of ب.
+    expect(find.byKey(ValueKey('student.groups.${course.id}.null')), findsOneWidget);
+    expect(find.text('اختر مجموعته في شعبة ب'), findsOneWidget);
+    await tester.tap(find.byKey(ValueKey('student.groups.${course.id}.null')));
+    await tester.pumpAndSettle();
+    expect(find.text('مجموعة D · شعبة ب (0)'), findsWidgets);
+    await tester.tap(find.text('مجموعة D · شعبة ب (0)').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('student.save')));
+    await tester.pumpAndSettle();
+
+    Future<List<Object?>> ids(String id) async => (await env.db.doc('groups/$id').get()).data()!['studentIds'] as List;
+    expect((await env.db.doc('students/100').get()).data()!['section'], 'ب');
+    expect(await ids('${course.id}__D'), ['100']);
+    expect(await ids('${course.id}__A'), isEmpty);
   });
 }

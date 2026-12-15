@@ -174,6 +174,23 @@ void main() {
       expect((await db.doc('assignments/${onC.id}').get()).exists, isFalse);
     });
 
+    test('within each section: the section\'s groups carry it; a plain redistribution drops it', () async {
+      final repo = CoursesRepository(db);
+      final course = Course(code: 'CS1', name: 'م', stage: const StageRef(1, Shift.morning), semester: 1, units: 2, hasPractical: true);
+      final students = [
+        for (final (i, sec) in ['أ', 'أ', 'أ', 'ب', 'ب'].indexed)
+          Student(universityId: '$i', fullName: 'طالب $i', stage: course.stage, section: sec),
+      ];
+      await repo.distributeGroups(course: course, students: students, groupCount: 2, actor: actor, bySection: true);
+      var groups = await repo.watchGroups(courseId: course.id, stageId: course.stageId).first;
+      expect([for (final g in groups) '${g.name}:${g.section}:${g.studentIds.join(',')}'], ['A:أ:0,1', 'B:أ:2', 'C:ب:3', 'D:ب:4']);
+
+      await repo.distributeGroups(course: course, students: students, groupCount: 2, actor: actor);
+      groups = await repo.watchGroups(courseId: course.id, stageId: course.stageId).first;
+      expect([for (final g in groups) '${g.name}:${g.section}'], ['A:', 'B:']);
+      expect((await data(db, 'groups/${course.id}__A')).containsKey('section'), isFalse);
+    });
+
     test('moveStudents leaves sizes uneven; addGroup takes the next free letter', () async {
       final repo = CoursesRepository(db);
       final course = Course(code: 'CS3', name: 'م', stage: const StageRef(3, Shift.morning), semester: 1, units: 2, hasPractical: true);

@@ -1067,6 +1067,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordNothingChanged => 'No changes since the last save.';
 
   @override
+  String groupInSection(String name, String section) {
+    return 'Group $name · section $section';
+  }
+
+  @override
+  String get studentsGroupsChoose => 'Choose the group';
+
+  @override
+  String studentsGroupsPickInSection(String section) {
+    return 'Choose their group in section $section';
+  }
+
+  @override
+  String get assignmentsBySection => 'Within each section';
+
+  @override
+  String get assignmentsBySectionHelp =>
+      'Each section gets its own groups, alphabetical within the section: e.g. A, B, C for one section and D, E, F for the next.';
+
+  @override
+  String get assignmentsGroupCountPerSection => 'Groups per section';
+
+  @override
+  String assignmentsDistributeAllCourses(int count) {
+    return 'Same distribution for the other practical courses of the stage ($count)';
+  }
+
+  @override
+  String assignmentsDistributedBySection(int count, int courses) {
+    return 'Students distributed over $count groups per section, in $courses courses.';
+  }
+
+  @override
   String get recordDelete => 'Delete this lecture';
 
   @override
