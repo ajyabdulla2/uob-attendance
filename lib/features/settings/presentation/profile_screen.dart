@@ -13,6 +13,7 @@ import '../../auth/application/auth_providers.dart';
 import '../../push/application/push_providers.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/delete_account.dart';
+import '../../whats_new/presentation/whats_new_dialog.dart';
 
 /// SPEC «الملف الشخصي»: البيانات، تغيير كلمة المرور، اللغة، الوضع الليلي، تسجيل الخروج.
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -155,6 +156,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       leading: const Icon(Icons.password),
                       title: Text(l10n.profileChangePassword),
                       onTap: _changePassword,
+                    ),
+                    ListTile(
+                      key: const Key('profile.whatsNew'),
+                      leading: const Icon(Icons.verified),
+                      title: Text(l10n.whatsNewHeading),
+                      onTap: () => showWhatsNew(context, ref),
                     ),
                     ListTile(
                       key: const Key('profile.errors'),
