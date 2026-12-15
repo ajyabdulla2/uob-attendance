@@ -263,6 +263,37 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
     }
   }
 
+  Future<void> _delete() async {
+    final l10n = context.l10n;
+    final student = widget.student!;
+    final repo = ref.read(studentsRepositoryProvider);
+    final actor = ref.read(signedInUserProvider).id;
+    setState(() => _busy = true);
+    try {
+      final impact = await repo.deletionImpact(student);
+      if (!mounted) return;
+      final ok = await confirmDialog(
+        context,
+        title: l10n.studentsDeleteTitle,
+        body: [
+          l10n.studentsDeleteBody(student.fullName),
+          if (impact.absences > 0 || impact.leaves > 0) l10n.studentsDeleteHistory(impact.absences, impact.leaves),
+        ].join('\n\n'),
+        confirmLabel: l10n.studentsDelete,
+        destructive: true,
+      );
+      if (!ok || !mounted) return;
+      await repo.delete(student, actor: actor);
+      if (!mounted) return;
+      Navigator.pop(context);
+      showSnack(context, l10n.studentsDeleted(student.fullName));
+    } on Object catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   void _setSection(String section) {
     _section = section;
     final loaded = _loaded;
@@ -402,6 +433,19 @@ class _StudentDialogState extends ConsumerState<StudentDialog> {
               if (_error != null) ...[
                 const SizedBox(height: 8),
                 Text(_error!, key: const Key('student.error'), style: TextStyle(color: theme.colorScheme.error)),
+              ],
+              if (!_adding) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: const Key('student.delete'),
+                    style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(l10n.studentsDelete),
+                    onPressed: _busy ? null : _delete,
+                  ),
+                ),
               ],
             ],
           ),

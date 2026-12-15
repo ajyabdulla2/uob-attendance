@@ -226,7 +226,7 @@ service cloud.firestore {
       allow update: if validStudent(studentId)
                     && canManageStage(resource.data.stageId)
                     && canManageStage(request.resource.data.stageId);
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || canManageStage(resource.data.stageId);
     }
 
     // ============================================================= courses ==
@@ -422,7 +422,7 @@ service cloud.firestore {
                   || teachesStage(resource.data.stageId);
       allow create, update: if canManageStage(request.resource.data.stageId)
                             || teacherStatWrite(statId);
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || canManageStage(resource.data.stageId);
     }
 
     // ============================================================== leaves ==
@@ -694,7 +694,7 @@ service cloud.firestore {
     // rulesVersion/<its version>; a refusal means older rules are deployed.
     // Change both together whenever these rules change.
     match /rulesVersion/{version} {
-      allow get: if version == '2026-12-15a';
+      allow get: if version == '2026-12-16a';
     }
 
     // ============================================================ auditLog ==

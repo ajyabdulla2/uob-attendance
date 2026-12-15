@@ -129,8 +129,9 @@ describe('changing a university ID', () => {
     await assertSucceeds(last.commit());
   });
 
-  it('a stage manager cannot delete the old student (the tool is for admins)', async () => {
-    await assertFails(deleteDoc(doc(as(env, SM3), 'students', '1001')));
+  it('a teacher cannot delete the old student', async () => {
+    // Stage managers may (طلب القسم: «حذف الطالب» in the student dialog).
+    await assertFails(deleteDoc(doc(as(env, T1), 'students', '1001')));
   });
 });
 
@@ -204,9 +205,8 @@ describe('undoing a wrong import', () => {
     await assertSucceeds(b.commit());
   });
 
-  it('stage managers cannot delete students or courses', async () => {
+  it('stage managers cannot delete courses (students of their stage, yes: students.test.js)', async () => {
     await assertFails(deleteDoc(doc(as(env, SM3), 'courses', COURSE)));
-    await assertFails(deleteDoc(doc(as(env, SM3), 'students', '1001')));
   });
 });
 

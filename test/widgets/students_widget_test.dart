@@ -233,4 +233,39 @@ void main() {
     expect(await ids('${course.id}__D'), ['100']);
     expect(await ids('${course.id}__A'), isEmpty);
   });
+
+  testWidgets('a stage manager deletes a student added by mistake, with absences and groups', (tester) async {
+    final db = await seed();
+    await db.doc('groups/${course.id}__A').update({'studentIds': ['100']});
+    await db.doc('stats/${course.id}__100').set({
+      'courseId': course.id, 'studentId': '100', 'stageId': stage.id, 'bySession': {'s1': 'absent', 's2': 'excluded'},
+    });
+    final env = await pumpApp(
+      tester,
+      firestore: db,
+      user: MockUser(email: sm, isEmailVerified: true),
+      profile: AppUser(email: sm, name: 'مسؤول', roles: const {UserRole.stageManager}, stageScopes: [stage.id]),
+    );
+    final tile = find.byKey(const Key('home.students'));
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('students.row.100')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('student.delete')));
+    await tester.tap(find.byKey(const Key('student.delete')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('غياب واحد'), findsOneWidget, reason: 'the excluded lecture is not an absence');
+    await tester.tap(find.text('حذف الطالب').last);
+    await tester.pumpAndSettle();
+
+    expect((await env.db.doc('students/100').get()).exists, isFalse);
+    expect((await env.db.doc('stats/${course.id}__100').get()).exists, isFalse);
+    expect((await env.db.doc('groups/${course.id}__A').get()).data()!['studentIds'], isEmpty);
+    final audit = (await env.db.collection('auditLog').get()).docs.single.data();
+    expect(audit['action'], 'student.delete');
+    expect((audit['before'] as Map)['fullName'], 'علي حسن كريم جاسم');
+    expect(find.byKey(const Key('students.row.100')), findsNothing);
+  });
 }

@@ -228,6 +228,58 @@ class StudentsRepository {
     return notCarried;
   }
 
+  /// What deleting [student] would remove besides the student: their
+  /// recorded absences (non-present entries in `stats` of their stage) and
+  /// leaves. Read before asking for confirmation.
+  Future<({int absences, int leaves})> deletionImpact(Student student) async {
+    final [stats, leaves] = await Future.wait([
+      _db.collection(Col.stats).where('stageId', isEqualTo: student.stageId).where('studentId', isEqualTo: student.id).get(),
+      _db.collection(Col.leaves).where('stageId', isEqualTo: student.stageId).where('studentId', isEqualTo: student.id).get(),
+    ]);
+    var absences = 0;
+    for (final d in stats.docs) {
+      final bySession = (d.data()['bySession'] as Map?) ?? const {};
+      absences += bySession.values.where((v) => v != 'present' && v != 'excluded').length;
+    }
+    return (absences: absences, leaves: leaves.size);
+  }
+
+  /// Deletes [student] (طلب القسم: حذف طالب أُضيف بالخطأ، لمسؤول المرحلة
+  /// والمدير) in one batch: the student, their place in every practical
+  /// group of the stage, their `stats` (so no absence of theirs counts
+  /// anywhere) and leaves, with a `student.delete` audit entry keeping the
+  /// student's data. Attendance records inside the lectures stay as history:
+  /// registers list current students only, and reading every lecture of the
+  /// stage to remove them would cost a read per lecture.
+  Future<void> delete(Student student, {required String actor}) async {
+    final [groups, stats, leaves] = await Future.wait([
+      _db.collection(Col.groups).where('stageId', isEqualTo: student.stageId).where('studentIds', arrayContains: student.id).get(),
+      _db.collection(Col.stats).where('stageId', isEqualTo: student.stageId).where('studentId', isEqualTo: student.id).get(),
+      _db.collection(Col.leaves).where('stageId', isEqualTo: student.stageId).where('studentId', isEqualTo: student.id).get(),
+    ]);
+    final batch = _db.batch()..delete(_col.doc(student.id));
+    for (final g in groups.docs) {
+      batch.update(g.reference, {
+        'studentIds': FieldValue.arrayRemove([student.id]),
+        'updatedAt': FieldValue.serverTimestamp(),
+        'updatedBy': actor,
+      });
+    }
+    for (final d in [...stats.docs, ...leaves.docs]) {
+      batch.delete(d.reference);
+    }
+    batch.set(
+      _db.collection(Col.auditLog).doc(),
+      _audit(actor, 'student.delete', student, before: {
+        ...student.toMap(),
+        'groups': [for (final g in groups.docs) g.id],
+        'stats': stats.size,
+        'leaves': leaves.size,
+      }),
+    );
+    await batch.commit();
+  }
+
   static Map<String, Object?> _audit(
     String actor,
     String action,

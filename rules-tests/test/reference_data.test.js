@@ -67,9 +67,10 @@ describe('students: writing (import)', () => {
     await assertFails(setDoc(doc(db, 'students', '9'), student('9', '3-morning', { fullName: '' })));
   });
 
-  it('only admins delete students', async () => {
-    await assertFails(deleteDoc(doc(as(env, SM3), 'students', '1001')));
+  it('admins and the stage\'s manager delete students; teachers do not', async () => {
+    await assertFails(deleteDoc(doc(as(env, T1), 'students', '1001')));
     await assertSucceeds(deleteDoc(doc(as(env, DEPUTY), 'students', '1001')));
+    // The stage manager's own case is in students.test.js.
   });
 });
 
