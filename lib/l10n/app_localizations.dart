@@ -1910,6 +1910,54 @@ abstract class AppLocalizations {
   /// **'لا تغييرات منذ آخر حفظ.'**
   String get recordNothingChanged;
 
+  /// No description provided for @recordDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذه المحاضرة'**
+  String get recordDelete;
+
+  /// No description provided for @recordDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذه المحاضرة؟'**
+  String get recordDeleteTitle;
+
+  /// No description provided for @recordDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحذف المحاضرة {lecture} يوم {date} مع حضورها من هذا الهاتف ومن الخادم، ولا يُحتسب غيابها. استعمله لمحاضرة سُجّلت بالخطأ. لا يمكن التراجع، ويحتاج اتصالاً بالإنترنت.'**
+  String recordDeleteBody(int lecture, String date);
+
+  /// No description provided for @recordDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get recordDeleteConfirm;
+
+  /// No description provided for @recordDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذفت المحاضرة.'**
+  String get recordDeleted;
+
+  /// No description provided for @recordDeleteOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المحاضرة يحتاج اتصالاً بالإنترنت. حاول عند توفّره.'**
+  String get recordDeleteOffline;
+
+  /// No description provided for @recordDeleteBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزامنة جارية. حاول بعد لحظات.'**
+  String get recordDeleteBusy;
+
+  /// No description provided for @recordDeleteLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مهلة هذه المحاضرة، فلا يحذفها إلا مسؤول المرحلة أو الإدارة.'**
+  String get recordDeleteLocked;
+
   /// No description provided for @recordConfirmTitle.
   ///
   /// In ar, this message translates to:
@@ -3864,7 +3912,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditActionLabel.
   ///
   /// In ar, this message translates to:
-  /// **'{action, select, session_missed{تسجيل محاضرة فائتة} session_exclude{جعل محاضرة غير محتسبة} session_include{إرجاع محاضرة محتسبة} record_update{تعديل حضور طالب} editRequest_reject{رفض طلب تعديل} leave_create{إضافة إجازة} leave_delete{حذف إجازة} warnings_create{إنشاء قرار} warnings_regenerate{إعادة توليد قرار} warnings_delete{حذف قرار} warnings_finalize{تحويل قرار إلى العمادة} user_create{إضافة حساب} user_update{تعديل حساب} user_approve{قبول طلب انضمام} user_reject{رفض طلب انضمام} user_rename{تغيير بريد حساب} users_delete{حذف حسابات} student_create{إضافة طالب} student_update{تعديل طالب} student_transfer{نقل طالب إلى مرحلة أخرى} student_groups{تغيير مجاميع طالب} notice_create{إضافة كتاب خارجي} notice_delete{حذف كتاب خارجي} student_rename{تغيير رقم جامعي} students_delete{حذف طلبة} course_rename{تغيير رمز مادة} sessions_delete{حذف محاضرات} courses_delete{حذف مواد} import_students{استيراد طلبة} import_teachers{استيراد تدريسيين} import_courses{استيراد مواد} year_update{تعديل إعدادات السنة} backup_export{نسخة احتياطية} backup_restore{استعادة نسخة احتياطية} config_update{تعديل إصدار التطبيق} other{{action}}}'**
+  /// **'{action, select, session_missed{تسجيل محاضرة فائتة} session_exclude{جعل محاضرة غير محتسبة} session_include{إرجاع محاضرة محتسبة} record_update{تعديل حضور طالب} editRequest_reject{رفض طلب تعديل} leave_create{إضافة إجازة} leave_delete{حذف إجازة} warnings_create{إنشاء قرار} warnings_regenerate{إعادة توليد قرار} warnings_delete{حذف قرار} warnings_finalize{تحويل قرار إلى العمادة} user_create{إضافة حساب} user_update{تعديل حساب} user_approve{قبول طلب انضمام} user_reject{رفض طلب انضمام} user_rename{تغيير بريد حساب} users_delete{حذف حسابات} student_create{إضافة طالب} student_update{تعديل طالب} student_transfer{نقل طالب إلى مرحلة أخرى} student_groups{تغيير مجاميع طالب} notice_create{إضافة كتاب خارجي} notice_delete{حذف كتاب خارجي} student_rename{تغيير رقم جامعي} students_delete{حذف طلبة} course_rename{تغيير رمز مادة} session_delete{حذف محاضرة} sessions_delete{حذف محاضرات} courses_delete{حذف مواد} import_students{استيراد طلبة} import_teachers{استيراد تدريسيين} import_courses{استيراد مواد} year_update{تعديل إعدادات السنة} backup_export{نسخة احتياطية} backup_restore{استعادة نسخة احتياطية} config_update{تعديل إصدار التطبيق} other{{action}}}'**
   String auditActionLabel(String action);
 
   /// No description provided for @deptAction.

@@ -247,6 +247,47 @@ void main() {
     await unmountApp(tester);
   });
 
+  testWidgets('a lecture recorded by mistake is deleted from the phone and the server', (tester) async {
+    final env = await openAsTeacher(tester);
+    await tester.tap(find.byKey(Key('home.class.${assignment.id}')));
+    await tester.pumpAndSettle();
+    // Nothing saved yet: nothing to delete.
+    expect(find.byKey(const Key('record.delete')), findsNothing);
+
+    await tester.tap(studentTile(students[0]));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('record.save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('record.confirm.save')));
+    await tester.pumpAndSettle();
+    final sid = DocIds.session(courseId: course.id, type: 'theory', target: DocIds.allSections, date: today(), lectureNo: 1);
+    expect((await env.fs.doc('sessions/$sid').get()).exists, isTrue);
+    expect((await env.fs.doc('stats/${course.id}__1001').get()).data()!['bySession'], {sid: 'absent'});
+
+    // Cancelling keeps it.
+    await tester.tap(find.byKey(const Key('record.delete')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'إلغاء'));
+    await tester.pumpAndSettle();
+    expect((await env.fs.doc('sessions/$sid').get()).exists, isTrue);
+
+    await tester.tap(find.byKey(const Key('record.delete')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+    await tester.pumpAndSettle();
+    expect(find.text('حُذفت المحاضرة.'), findsOneWidget);
+    expect((await env.fs.doc('sessions/$sid').get()).exists, isFalse);
+    expect((await env.fs.collection('sessions/$sid/records').get()).docs, isEmpty);
+    expect((await env.fs.doc('stats/${course.id}__1001').get()).data()!['bySession'], isEmpty);
+    expect(await env.db.sessionById(sid), isNull);
+    expect(await env.db.hasPendingWritesFor(sid), isFalse);
+    // The screen is back on an empty lecture 1, everyone present.
+    expect(find.byKey(const Key('record.delete')), findsNothing);
+    expect(find.text('غائب 0'), findsOneWidget);
+
+    await unmountApp(tester);
+  });
+
   testWidgets('leaving with unsaved marks asks first; a second lecture gets the next number', (tester) async {
     final env = await openAsTeacher(tester);
     await tester.tap(find.byKey(Key('home.class.${assignment.id}')));

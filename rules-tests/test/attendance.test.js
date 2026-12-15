@@ -2,7 +2,7 @@
 import { describe, it, before, beforeEach, after } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import {
-  collection, doc, getDoc, getDocs, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, Timestamp,
+  collection, deleteDoc, doc, getDoc, getDocs, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, Timestamp,
 } from 'firebase/firestore';
 import {
   createEnv, seed, as, sessionData, sessionId, utcMidnight, lockAtFor, HOUR,
@@ -177,6 +177,53 @@ describe('stats (status per session, idempotent)', () => {
   it('stage manager may rewrite any entry (recalculation)', async () => {
     await assertSucceeds(setDoc(statRef(as(env, SM3)),
       stat(OPEN_SID, 'absent', { bySession: { [OPEN_SID]: 'absent', [LOCKED_SID]: 'late' } }), { merge: true }));
+  });
+});
+
+describe('a teacher deletes a lecture recorded by mistake', () => {
+  const statDoc = (bySession) => ({
+    courseId: COURSE, studentId: '1001', stageId: '3-morning', lastSessionId: LOCKED_SID,
+    bySession, updatedAt: Timestamp.now(), departmentId: 'cs',
+  });
+  const seedStat = (bySession) => env.withSecurityRulesDisabled(async (ctx) =>
+    setDoc(doc(ctx.firestore(), 'stats', `${COURSE}__1001`), statDoc(bySession)));
+
+  it('the assigned teacher removes an open lecture: stats + records + audit, then the session', async () => {
+    await seedStat({ [OPEN_SID]: 'absent', [LOCKED_SID]: 'late' });
+    const db = as(env, T1);
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'stats', `${COURSE}__1001`), {
+      ...statDoc({ [LOCKED_SID]: 'late' }), lastSessionId: OPEN_SID, updatedAt: serverTimestamp(),
+    });
+    batch.delete(doc(db, 'sessions', OPEN_SID, 'records', '1001'));
+    batch.set(doc(collection(db, 'auditLog')), {
+      actor: T1, action: 'session.delete', targetPath: `sessions/${OPEN_SID}`, stageId: '3-morning',
+      before: null, after: null, departmentId: 'cs', at: serverTimestamp(),
+    });
+    await assertSucceeds(batch.commit());
+    await assertSucceeds(deleteDoc(doc(db, 'sessions', OPEN_SID)));
+  });
+
+  it('not a locked or expired lecture, and not another teacher\'s class', async () => {
+    const t1 = as(env, T1);
+    for (const sid of [LOCKED_SID, EXPIRED_SID]) {
+      await assertFails(deleteDoc(doc(t1, 'sessions', sid)));
+      await assertFails(deleteDoc(doc(t1, 'sessions', sid, 'records', '1001')));
+    }
+    const t2 = as(env, T2);
+    await assertFails(deleteDoc(doc(t2, 'sessions', OPEN_SID)));
+    await assertFails(deleteDoc(doc(t2, 'sessions', OPEN_SID, 'records', '1001')));
+  });
+
+  it('the stats rewrite may drop only the open lecture\'s entry', async () => {
+    await seedStat({ [OPEN_SID]: 'absent', [LOCKED_SID]: 'late' });
+    const db = as(env, T1);
+    await assertFails(setDoc(doc(db, 'stats', `${COURSE}__1001`), {
+      ...statDoc({}), lastSessionId: OPEN_SID, updatedAt: serverTimestamp(),
+    }));
+    await assertFails(setDoc(doc(db, 'stats', `${COURSE}__1001`), {
+      ...statDoc({ [OPEN_SID]: 'absent' }), lastSessionId: LOCKED_SID, updatedAt: serverTimestamp(),
+    }));
   });
 });
 

@@ -356,7 +356,10 @@ service cloud.firestore {
                             && changedKeys().hasOnly(['updatedAt', 'updatedBy', 'counts', 'excluded'])
                             && request.resource.data.get('excluded', false) is bool));
 
-      allow delete: if canManageStage(resource.data.stageId);
+      // A teacher deletes a lecture they recorded by mistake (طلب القسم)
+      // while it is still open: records and stats first, the session last.
+      allow delete: if canManageStage(resource.data.stageId)
+                    || (isAssignedToSession(resource.data) && !isLockedSession(resource.data));
 
       // ---------------------------------------------- per-student records --
       // getAfter(): the session may be created in the same batch.
@@ -377,7 +380,9 @@ service cloud.firestore {
                                   || (isAssignedToSession(getAfter(sessionPath(sid)).data)
                                       && !isLockedSession(getAfter(sessionPath(sid)).data)));
 
-        allow delete: if canManageStage(get(sessionPath(sid)).data.stageId);
+        allow delete: if canManageStage(get(sessionPath(sid)).data.stageId)
+                      || (isAssignedToSession(get(sessionPath(sid)).data)
+                          && !isLockedSession(get(sessionPath(sid)).data));
       }
     }
 
@@ -689,7 +694,7 @@ service cloud.firestore {
     // rulesVersion/<its version>; a refusal means older rules are deployed.
     // Change both together whenever these rules change.
     match /rulesVersion/{version} {
-      allow get: if version == '2026-11-25a';
+      allow get: if version == '2026-12-15a';
     }
 
     // ============================================================ auditLog ==
