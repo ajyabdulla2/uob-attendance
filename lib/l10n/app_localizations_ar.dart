@@ -3587,4 +3587,40 @@ class AppLocalizationsAr extends AppLocalizations {
   String studentsDeleted(String name) {
     return 'حُذف «$name»';
   }
+
+  @override
+  String get whatsNewHeading => 'ما الجديد';
+
+  @override
+  String get whatsNewIntro =>
+      'ميزات أُضيفت في التحديث الأخير. وتجدها لاحقاً في «الملف الشخصي» تحت «ما الجديد».';
+
+  @override
+  String get whatsNewOk => 'فهمت';
+
+  @override
+  String whatsNewTitle(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'lectureDelete': 'حذف محاضرة سُجّلت بالخطأ',
+      'sectionGroups': 'المجاميع داخل كل شعبة',
+      'studentGroups': 'مجاميع الطالب من نافذته',
+      'sectionMove': 'نقل طالب بين الشعبتين',
+      'studentDelete': 'حذف طالب',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String whatsNewBody(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'lectureDelete': 'سجّلت محاضرة بيوم خاطئ أو لم تحصل؟ افتح «تسجيل الحضور» على تلك المحاضرة واضغط زر السلة أعلى الشاشة. يعمل قبل انتهاء مهلة الإقفال ويحتاج اتصالاً بالإنترنت.',
+      'sectionGroups': 'في «الربط» افتح المادة واضغط «إنشاء / إعادة توزيع المجاميع» ثم فعّل «داخل كل شعبة»: مع 3 لكل شعبة تأخذ الشعبة أ المجاميع الثلاث الأولى والشعبة ب الثلاث التالية. ويمكن تطبيقه على كل المواد العملية مرة واحدة.',
+      'studentGroups': 'في «الطلبة» المس الطالب لترى مجموعته في كل مادة وتغيّرها، أو اختر «المجموعة نفسها في كل المواد». وزر «بلا مجموعة» أعلى القائمة يعرض الطلبة الناقصين.',
+      'sectionMove': 'غيّر «الشعبة» في نافذة الطالب، ثم اختر مجموعته في الشعبة الجديدة واحفظ. والنقل إلى الدراسة الأخرى من «نقل إلى مرحلة أخرى» أعلى النافذة.',
+      'studentDelete': 'زر «حذف الطالب» أسفل نافذة الطالب لمن أُضيف بالخطأ. إن انسحب الطالب فالأفضل تغيير حالته إلى «منسحب».',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
 }

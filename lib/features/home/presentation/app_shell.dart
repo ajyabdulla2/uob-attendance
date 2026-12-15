@@ -1,3 +1,4 @@
+import '../../whats_new/presentation/whats_new_dialog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -78,13 +79,13 @@ class AppShell extends ConsumerWidget {
               ],
             ),
             const VerticalDivider(width: 1),
-            Expanded(child: PresenceReporter(child: PushLifecycle(child: SyncLifecycle(child: UpdateGate(child: child))))),
+            Expanded(child: PresenceReporter(child: PushLifecycle(child: SyncLifecycle(child: UpdateGate(child: WhatsNewGate(child: child)))))),
           ],
         ),
       );
     } else {
       shell = Scaffold(
-        body: PresenceReporter(child: PushLifecycle(child: SyncLifecycle(child: UpdateGate(child: child)))),
+        body: PresenceReporter(child: PushLifecycle(child: SyncLifecycle(child: UpdateGate(child: WhatsNewGate(child: child))))),
         bottomNavigationBar: _ToScreenEdge(
           child: NavigationBar(
             selectedIndex: index,

@@ -1057,5 +1057,10 @@
   "studentsDeleteTitle": "Delete the student?",
   "studentsDeleteBody": "“{name}” is removed from the stage and every practical group, and no longer shows in attendance lists or percentages. This cannot be undone, but the student can be added again.",
   "studentsDeleteHistory": "The student has {absences} recorded absence(s) and {leaves} leave(s), which are deleted too. If the student withdrew, change the status to “Withdrawn” instead.",
-  "studentsDeleted": "“{name}” deleted"
+  "studentsDeleted": "“{name}” deleted",
+  "whatsNewHeading": "What's new",
+  "whatsNewIntro": "Added in the latest update. Find this again in Profile under “What's new”.",
+  "whatsNewOk": "Got it",
+  "whatsNewTitle": "{id, select, lectureDelete{Delete a lecture recorded by mistake} sectionGroups{Groups within each section} studentGroups{A student's groups from their dialog} sectionMove{Move a student between sections} studentDelete{Delete a student} other{{id}}}",
+  "whatsNewBody": "{id, select, lectureDelete{Recorded a lecture on the wrong day? Open it in “Record attendance” and tap the bin at the top. Works before the lock deadline and needs a connection.} sectionGroups{In “Assignments”, open the course, tap “Create / redistribute groups” and turn on “Within each section”: with 3 per section, A–C for one section and D–F for the next, for all practical courses at once if you like.} studentGroups{In “Students”, tap a student to see and change their group in each course, or pick one group for every course. “No group” at the top lists students missing one.} sectionMove{Change the section in the student dialog, pick their group in the new section and save. Moving to the other study is “Move to another stage” at the top.} studentDelete{“Delete student” at the bottom of the student dialog, for one added by mistake. If the student withdrew, set the status to “Withdrawn” instead.} other{{id}}}"
 }

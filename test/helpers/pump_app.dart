@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uob_attendance/features/whats_new/domain/whats_new.dart';
 import 'package:uob_attendance/app.dart';
 import 'package:uob_attendance/core/database/app_database.dart';
 import 'package:uob_attendance/core/database/database_provider.dart';
@@ -27,7 +28,8 @@ Future<({FakeFirebaseFirestore db, MockFirebaseAuth auth})> pumpApp(
   FakeFirebaseFirestore? firestore,
   AppDatabase? localDb,
 }) async {
-  SharedPreferences.setMockInitialValues(prefs);
+  // «ما الجديد» seen, so its dialog does not cover the screens under test.
+  SharedPreferences.setMockInitialValues({'whatsNew.seen': WhatsNew.release, ...prefs});
   final sharedPrefs = await SharedPreferences.getInstance();
   final db = firestore ?? FakeFirebaseFirestore();
   if (profile != null) await db.doc('users/${profile.id}').set(profile.toMap());
