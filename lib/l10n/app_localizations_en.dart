@@ -2381,6 +2381,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'users_delete': 'Accounts deleted',
       'student_create': 'Student added',
       'student_update': 'Student edited',
+      'student_delete': 'Student deleted',
       'student_transfer': 'Student moved to another stage',
       'student_groups': 'Student groups changed',
       'notice_create': 'External letter added',
@@ -3558,4 +3559,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coursePanelLectureNotFound =>
       'This lecture was not found on the server (perhaps already deleted). The panel was reloaded.';
+
+  @override
+  String get studentsDelete => 'Delete student';
+
+  @override
+  String get studentsDeleteTitle => 'Delete the student?';
+
+  @override
+  String studentsDeleteBody(String name) {
+    return '“$name” is removed from the stage and every practical group, and no longer shows in attendance lists or percentages. This cannot be undone, but the student can be added again.';
+  }
+
+  @override
+  String studentsDeleteHistory(int absences, int leaves) {
+    return 'The student has $absences recorded absence(s) and $leaves leave(s), which are deleted too. If the student withdrew, change the status to “Withdrawn” instead.';
+  }
+
+  @override
+  String studentsDeleted(String name) {
+    return '“$name” deleted';
+  }
 }

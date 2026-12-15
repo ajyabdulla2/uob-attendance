@@ -2,7 +2,7 @@
 // practical group's member list and an audit entry in one batch.
 import { describe, it, before, beforeEach, after } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { arrayRemove, arrayUnion, collection, doc, getDoc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
+import { arrayRemove, arrayUnion, collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore';
 import { createEnv, seed, as, student, SUPER, SM3, T1, T2, GROUP_A } from './helpers.js';
 
 let env;
@@ -119,5 +119,61 @@ describe('changing a student\'s practical groups', () => {
   it('a teacher cannot change groups, nor a stage manager of another stage', async () => {
     await assertFails(moveBatch(as(env, T1), T1, '1001', GROUP_A, GROUP_B, '3-morning'));
     await assertFails(moveBatch(as(env, T2), T2, '1001', GROUP_A, GROUP_B, '3-morning'));
+  });
+});
+
+// «حذف الطالب» in the student dialog (StudentsRepository.delete): the
+// student, their group places, `stats` and leaves, and an audit entry.
+describe('deleting a student', () => {
+  const STAT = `${'CS301_3-morning'}__1001`;
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'stats', STAT), {
+        courseId: 'CS301_3-morning', studentId: '1001', stageId: '3-morning', bySession: { s1: 'absent' }, departmentId: 'cs',
+      });
+    });
+  });
+
+  async function deleteStudent(db, actor) {
+    // The reads the repository makes, by stage — rules must allow them too.
+    const stats = await getDocs(query(collection(db, 'stats'), where('stageId', '==', '3-morning'), where('studentId', '==', '1001')));
+    const leaves = await getDocs(query(collection(db, 'leaves'), where('stageId', '==', '3-morning'), where('studentId', '==', '1001')));
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'students', '1001'));
+    batch.update(doc(db, 'groups', GROUP_A), { studentIds: arrayRemove('1001'), updatedAt: serverTimestamp(), updatedBy: actor });
+    for (const d of [...stats.docs, ...leaves.docs]) batch.delete(d.ref);
+    batch.set(doc(collection(db, 'auditLog')), {
+      actor, action: 'student.delete', targetPath: 'students/1001', stageId: '3-morning', at: serverTimestamp(), departmentId: 'cs',
+    });
+    return batch.commit();
+  }
+
+  it('the stage manager of the student\'s stage deletes the student with everything', async () => {
+    await assertSucceeds(deleteStudent(as(env, SM3), SM3));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      for (const p of ['students/1001', `stats/${STAT}`, 'leaves/leave-1']) {
+        if ((await getDoc(doc(db, p))).exists()) throw new Error(`${p} still there`);
+      }
+    });
+  });
+
+  it('an admin deletes a student', async () => {
+    await assertSucceeds(deleteStudent(as(env, SUPER), SUPER));
+  });
+
+  it('a teacher cannot delete a student, nor their stats', async () => {
+    await assertFails(deleteStudent(as(env, T1), T1));
+    const db = as(env, T1);
+    await assertFails(writeBatch(db).delete(doc(db, 'students', '1001')).commit());
+    await assertFails(writeBatch(db).delete(doc(db, 'stats', STAT)).commit());
+  });
+
+  it('a stage manager cannot delete a student of another stage', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'students', '5001'), student('5001', '1-evening'));
+    });
+    const db = as(env, SM3);
+    await assertFails(writeBatch(db).delete(doc(db, 'students', '5001')).commit());
   });
 });

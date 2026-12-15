@@ -3960,7 +3960,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditActionLabel.
   ///
   /// In ar, this message translates to:
-  /// **'{action, select, session_missed{تسجيل محاضرة فائتة} session_exclude{جعل محاضرة غير محتسبة} session_include{إرجاع محاضرة محتسبة} record_update{تعديل حضور طالب} editRequest_reject{رفض طلب تعديل} leave_create{إضافة إجازة} leave_delete{حذف إجازة} warnings_create{إنشاء قرار} warnings_regenerate{إعادة توليد قرار} warnings_delete{حذف قرار} warnings_finalize{تحويل قرار إلى العمادة} user_create{إضافة حساب} user_update{تعديل حساب} user_approve{قبول طلب انضمام} user_reject{رفض طلب انضمام} user_rename{تغيير بريد حساب} users_delete{حذف حسابات} student_create{إضافة طالب} student_update{تعديل طالب} student_transfer{نقل طالب إلى مرحلة أخرى} student_groups{تغيير مجاميع طالب} notice_create{إضافة كتاب خارجي} notice_delete{حذف كتاب خارجي} student_rename{تغيير رقم جامعي} students_delete{حذف طلبة} course_rename{تغيير رمز مادة} session_delete{حذف محاضرة} sessions_delete{حذف محاضرات} courses_delete{حذف مواد} import_students{استيراد طلبة} import_teachers{استيراد تدريسيين} import_courses{استيراد مواد} year_update{تعديل إعدادات السنة} backup_export{نسخة احتياطية} backup_restore{استعادة نسخة احتياطية} config_update{تعديل إصدار التطبيق} other{{action}}}'**
+  /// **'{action, select, session_missed{تسجيل محاضرة فائتة} session_exclude{جعل محاضرة غير محتسبة} session_include{إرجاع محاضرة محتسبة} record_update{تعديل حضور طالب} editRequest_reject{رفض طلب تعديل} leave_create{إضافة إجازة} leave_delete{حذف إجازة} warnings_create{إنشاء قرار} warnings_regenerate{إعادة توليد قرار} warnings_delete{حذف قرار} warnings_finalize{تحويل قرار إلى العمادة} user_create{إضافة حساب} user_update{تعديل حساب} user_approve{قبول طلب انضمام} user_reject{رفض طلب انضمام} user_rename{تغيير بريد حساب} users_delete{حذف حسابات} student_create{إضافة طالب} student_update{تعديل طالب} student_delete{حذف طالب} student_transfer{نقل طالب إلى مرحلة أخرى} student_groups{تغيير مجاميع طالب} notice_create{إضافة كتاب خارجي} notice_delete{حذف كتاب خارجي} student_rename{تغيير رقم جامعي} students_delete{حذف طلبة} course_rename{تغيير رمز مادة} session_delete{حذف محاضرة} sessions_delete{حذف محاضرات} courses_delete{حذف مواد} import_students{استيراد طلبة} import_teachers{استيراد تدريسيين} import_courses{استيراد مواد} year_update{تعديل إعدادات السنة} backup_export{نسخة احتياطية} backup_restore{استعادة نسخة احتياطية} config_update{تعديل إصدار التطبيق} other{{action}}}'**
   String auditActionLabel(String action);
 
   /// No description provided for @deptAction.
@@ -5818,6 +5818,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم تُعثر على هذه المحاضرة على الخادم (ربما حُذفت من قبل). أُعيد تحميل اللوحة.'**
   String get coursePanelLectureNotFound;
+
+  /// No description provided for @studentsDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الطالب'**
+  String get studentsDelete;
+
+  /// No description provided for @studentsDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الطالب؟'**
+  String get studentsDeleteTitle;
+
+  /// No description provided for @studentsDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحذف «{name}» من المرحلة ومن كل مجاميع العملي، ولا يظهر بعدها في قوائم الحضور ولا النسب. لا يمكن التراجع، لكن يمكن إضافته من جديد.'**
+  String studentsDeleteBody(String name);
+
+  /// No description provided for @studentsDeleteHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'له في البرنامج {absences, plural, =0{لا غياب} =1{غياب واحد} =2{غيابان} few{{absences} غيابات} many{{absences} غياباً} other{{absences} غياب}} و{leaves, plural, =0{لا إجازة} =1{إجازة واحدة} =2{إجازتان} few{{leaves} إجازات} many{{leaves} إجازة} other{{leaves} إجازة}}، وتُحذف معه. إن كان منسحباً فالأفضل تغيير حالته إلى «منسحب» بدل حذفه.'**
+  String studentsDeleteHistory(int absences, int leaves);
+
+  /// No description provided for @studentsDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف «{name}»'**
+  String studentsDeleted(String name);
 }
 
 class _AppLocalizationsDelegate

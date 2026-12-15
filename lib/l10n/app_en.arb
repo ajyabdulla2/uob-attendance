@@ -641,7 +641,7 @@
   "auditEnd": "End of the log",
   "auditBefore": "Before",
   "auditAfter": "After",
-  "auditActionLabel": "{action, select, session_missed{Missed lecture recorded} session_exclude{Lecture made not counted} session_include{Lecture counted again} record_update{Attendance changed} editRequest_reject{Edit request rejected} leave_create{Leave added} leave_delete{Leave deleted} warnings_create{Decision created} warnings_regenerate{Decision regenerated} warnings_delete{Decision deleted} warnings_finalize{Decision sent to the deanery} user_create{Account added} user_update{Account edited} user_approve{Join request approved} user_reject{Join request rejected} user_rename{Account e-mail changed} users_delete{Accounts deleted} student_create{Student added} student_update{Student edited} student_transfer{Student moved to another stage} student_groups{Student groups changed} notice_create{External letter added} notice_delete{External letter deleted} student_rename{University ID changed} students_delete{Students deleted} course_rename{Course code changed} session_delete{Lecture deleted} sessions_delete{Lectures deleted} courses_delete{Courses deleted} import_students{Students imported} import_teachers{Teachers imported} import_courses{Courses imported} year_update{Year settings changed} backup_export{Backup saved} backup_restore{Backup restored} config_update{App release changed} other{{action}}}",
+  "auditActionLabel": "{action, select, session_missed{Missed lecture recorded} session_exclude{Lecture made not counted} session_include{Lecture counted again} record_update{Attendance changed} editRequest_reject{Edit request rejected} leave_create{Leave added} leave_delete{Leave deleted} warnings_create{Decision created} warnings_regenerate{Decision regenerated} warnings_delete{Decision deleted} warnings_finalize{Decision sent to the deanery} user_create{Account added} user_update{Account edited} user_approve{Join request approved} user_reject{Join request rejected} user_rename{Account e-mail changed} users_delete{Accounts deleted} student_create{Student added} student_update{Student edited} student_delete{Student deleted} student_transfer{Student moved to another stage} student_groups{Student groups changed} notice_create{External letter added} notice_delete{External letter deleted} student_rename{University ID changed} students_delete{Students deleted} course_rename{Course code changed} session_delete{Lecture deleted} sessions_delete{Lectures deleted} courses_delete{Courses deleted} import_students{Students imported} import_teachers{Teachers imported} import_courses{Courses imported} year_update{Year settings changed} backup_export{Backup saved} backup_restore{Backup restored} config_update{App release changed} other{{action}}}",
   "deptAction": "Department dashboard",
   "deptTitle": "Department dashboard",
   "deptActiveAccounts": "{count} active accounts",
@@ -1052,5 +1052,10 @@
   "coursePanelDeleteLecture": "Delete this lecture",
   "coursePanelDeleteLectureBody": "The lecture «{lecture}» is deleted with its attendance, leaves the students' percentages, and disappears from the teacher's phone when the class is opened. This cannot be undone.",
   "coursePanelLectureDeleted": "Lecture deleted.",
-  "coursePanelLectureNotFound": "This lecture was not found on the server (perhaps already deleted). The panel was reloaded."
+  "coursePanelLectureNotFound": "This lecture was not found on the server (perhaps already deleted). The panel was reloaded.",
+  "studentsDelete": "Delete student",
+  "studentsDeleteTitle": "Delete the student?",
+  "studentsDeleteBody": "“{name}” is removed from the stage and every practical group, and no longer shows in attendance lists or percentages. This cannot be undone, but the student can be added again.",
+  "studentsDeleteHistory": "The student has {absences} recorded absence(s) and {leaves} leave(s), which are deleted too. If the student withdrew, change the status to “Withdrawn” instead.",
+  "studentsDeleted": "“{name}” deleted"
 }

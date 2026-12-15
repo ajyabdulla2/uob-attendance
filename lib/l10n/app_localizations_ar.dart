@@ -2369,6 +2369,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'users_delete': 'حذف حسابات',
       'student_create': 'إضافة طالب',
       'student_update': 'تعديل طالب',
+      'student_delete': 'حذف طالب',
       'student_transfer': 'نقل طالب إلى مرحلة أخرى',
       'student_groups': 'تغيير مجاميع طالب',
       'notice_create': 'إضافة كتاب خارجي',
@@ -3545,4 +3546,45 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get coursePanelLectureNotFound =>
       'لم تُعثر على هذه المحاضرة على الخادم (ربما حُذفت من قبل). أُعيد تحميل اللوحة.';
+
+  @override
+  String get studentsDelete => 'حذف الطالب';
+
+  @override
+  String get studentsDeleteTitle => 'حذف الطالب؟';
+
+  @override
+  String studentsDeleteBody(String name) {
+    return 'يُحذف «$name» من المرحلة ومن كل مجاميع العملي، ولا يظهر بعدها في قوائم الحضور ولا النسب. لا يمكن التراجع، لكن يمكن إضافته من جديد.';
+  }
+
+  @override
+  String studentsDeleteHistory(int absences, int leaves) {
+    String _temp0 = intl.Intl.pluralLogic(
+      absences,
+      locale: localeName,
+      other: '$absences غياب',
+      many: '$absences غياباً',
+      few: '$absences غيابات',
+      two: 'غيابان',
+      one: 'غياب واحد',
+      zero: 'لا غياب',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      leaves,
+      locale: localeName,
+      other: '$leaves إجازة',
+      many: '$leaves إجازة',
+      few: '$leaves إجازات',
+      two: 'إجازتان',
+      one: 'إجازة واحدة',
+      zero: 'لا إجازة',
+    );
+    return 'له في البرنامج $_temp0 و$_temp1، وتُحذف معه. إن كان منسحباً فالأفضل تغيير حالته إلى «منسحب» بدل حذفه.';
+  }
+
+  @override
+  String studentsDeleted(String name) {
+    return 'حُذف «$name»';
+  }
 }
