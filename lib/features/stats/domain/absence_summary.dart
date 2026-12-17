@@ -54,6 +54,7 @@ final class AbsenceSummary {
     required int units,
     required AcademicYear year,
     required String stageId,
+    int semester = 1,
     String? type,
   }) {
     final leaveDays = excusedLeaveDays(leaves, year.maxLeaveDays);
@@ -80,7 +81,7 @@ final class AbsenceSummary {
     final counted = absent + (year.leavesCountAgainst ? excused : 0);
     final planned = AbsenceMath.plannedLectures(
       units: units,
-      weeks: year.weeksFor(stageId),
+      weeks: year.weeksFor(stageId, courseSemester: semester),
       lecturesPerUnitPerWeek: year.lecturesPerUnitPerWeek,
     );
     final percent = AbsenceMath.percent(counted, planned);

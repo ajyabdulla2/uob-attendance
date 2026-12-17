@@ -2464,6 +2464,7 @@
   "courseFormSemester": "الفصل",
   "courseFormSemester1": "الفصل الأول",
   "courseFormSemester2": "الفصل الثاني",
+  "courseFormSemesterAnnual": "سنوية (الفصلان معاً)",
   "courseFormPractical": "فيها عملي (مجاميع)",
   "courseFormPracticalOff": "المجاميع الموجودة تبقى، لكن العملي لن يظهر في «الربط».",
   "courseFormBothShifts": "أضفها للدراسة الأخرى أيضاً (صباحي ومسائي)",

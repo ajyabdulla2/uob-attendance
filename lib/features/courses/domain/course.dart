@@ -22,8 +22,12 @@ final class Course {
   final String name;
   final StageRef stage;
 
-  /// 1 or 2.
+  /// 1 or 2, or [annual] (0): taught across both semesters.
   final int semester;
+
+  static const annual = 0;
+
+  bool get isAnnual => semester == annual;
 
   /// الوحدات — weight of one absence in the percentage.
   final int units;

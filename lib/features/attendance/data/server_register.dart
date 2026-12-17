@@ -125,6 +125,7 @@ class ServerRegisterRepository {
           units: course.units,
           year: year,
           stageId: course.stageId,
+          semester: course.semester,
           type: year.combinedTheoryPractical ? null : a.type.name,
         );
       }

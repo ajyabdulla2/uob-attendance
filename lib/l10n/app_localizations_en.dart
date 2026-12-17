@@ -3654,6 +3654,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courseFormSemester2 => 'Second semester';
 
   @override
+  String get courseFormSemesterAnnual => 'Annual (both semesters)';
+
+  @override
   String get courseFormPractical => 'Has practical (groups)';
 
   @override

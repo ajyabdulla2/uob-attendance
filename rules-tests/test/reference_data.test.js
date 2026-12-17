@@ -110,6 +110,12 @@ describe('courses', () => {
     await assertFails(setDoc(doc(db, 'courses', 'CS305_3-morning'), course('CS305', '3-morning', { units: 0 })));
     await assertFails(setDoc(doc(db, 'courses', 'CS305_3-morning'), course('CS305', '3-morning', { semester: 3 })));
   });
+
+  it('accepts an annual course (semester 0)', async () => {
+    const db = as(env, SUPER);
+    await assertSucceeds(setDoc(doc(db, 'courses', 'CS305_3-morning'), course('CS305', '3-morning', { semester: 0 })));
+    await assertFails(setDoc(doc(db, 'courses', 'CS306_3-morning'), course('CS306', '3-morning', { semester: -1 })));
+  });
 });
 
 describe('practical groups', () => {

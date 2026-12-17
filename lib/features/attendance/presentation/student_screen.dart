@@ -40,6 +40,7 @@ class StudentScreen extends ConsumerWidget {
                 units: data.course.units,
                 year: data.year,
                 stageId: data.course.stageId,
+                semester: data.course.semester,
                 type: type,
               );
           final entries = AbsenceEntry.of(

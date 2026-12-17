@@ -71,12 +71,11 @@ abstract final class ValueParsers {
   }
 
   /// 1/2, "الأول"/"الثاني", "first"/"second". Empty → [fallback]. "سنوي" /
-  /// "annual" → 1: an annual stage's courses run all year whatever their
-  /// semester (the stage's system is set in year settings).
+  /// "annual" → 0 (an annual course): the course runs across both semesters.
   static int? semester(String raw, {int? fallback}) {
     final s = _n(raw);
     if (s.isEmpty) return fallback;
-    if (s.contains('سنوي') || s.contains('annual') || s.contains('yearly')) return 1;
+    if (s.contains('سنوي') || s.contains('annual') || s.contains('yearly')) return 0;
     final digits = RegExp(r'^\D*([12])(\.0+)?\D*$').firstMatch(s);
     if (digits != null) return int.parse(digits[1]!);
     if (s.contains('اول') || s.contains('first')) return 1;

@@ -101,6 +101,7 @@ List<PeriodStanding> buildPeriodStandings({
         units: course.units,
         year: year,
         stageId: course.stageId,
+        semester: course.semester,
         type: type,
       );
       if (summary.absences == 0) continue;

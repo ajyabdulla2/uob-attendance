@@ -191,6 +191,16 @@ void main() {
       expect(mixed.isCurrent('2-morning', 2), isTrue);
     });
 
+    test('an annual course in a semester stage counts over the year and is always current', () {
+      final course = AbsenceSummary.of(
+          bySession: marks, leaves: const [], units: 2, year: mixed, stageId: '2-morning', semester: 0);
+      expect(course.planned, 60);
+      expect(course.percent, 5);
+      expect(mixed.isCurrent('2-morning', 0), isTrue);
+      const first = AcademicYear(id: 'y', semester: 1);
+      expect(first.isCurrent('2-morning', 0), isTrue);
+    });
+
     test('kept in the year document', () {
       final back = AcademicYear.fromMap('y', mixed.copyWith(weeksPerYear: 28).toMap());
       expect(back.annualStages, {'1-morning'});
