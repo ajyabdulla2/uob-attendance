@@ -2376,6 +2376,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'notice_delete': 'حذف كتاب خارجي',
       'student_rename': 'تغيير رقم جامعي',
       'students_delete': 'حذف طلبة',
+      'course_create': 'إضافة مادة',
+      'course_update': 'تعديل مادة',
       'course_rename': 'تغيير رمز مادة',
       'session_delete': 'حذف محاضرة',
       'sessions_delete': 'حذف محاضرات',
@@ -3622,5 +3624,67 @@ class AppLocalizationsAr extends AppLocalizations {
       'other': '$id',
     });
     return '$_temp0';
+  }
+
+  @override
+  String get courseAdd => 'إضافة مادة';
+
+  @override
+  String get courseEdit => 'تعديل المادة';
+
+  @override
+  String get courseFormCode => 'رمز المادة';
+
+  @override
+  String get courseFormCodeHelp =>
+      'مثل CS101. يكون فريداً في المرحلة، ويُكتب بالحروف اللاتينية.';
+
+  @override
+  String get courseFormCodeFixed =>
+      'الرمز لا يُعدَّل هنا؛ تغييره من «تصحيح البيانات».';
+
+  @override
+  String get courseFormName => 'اسم المادة';
+
+  @override
+  String get courseFormUnitsLabel => 'عدد الوحدات';
+
+  @override
+  String get courseFormSemester => 'الفصل';
+
+  @override
+  String get courseFormSemester1 => 'الفصل الأول';
+
+  @override
+  String get courseFormSemester2 => 'الفصل الثاني';
+
+  @override
+  String get courseFormPractical => 'فيها عملي (مجاميع)';
+
+  @override
+  String get courseFormPracticalOff =>
+      'المجاميع الموجودة تبقى، لكن العملي لن يظهر في «الربط».';
+
+  @override
+  String get courseFormBothShifts =>
+      'أضفها للدراسة الأخرى أيضاً (صباحي ومسائي)';
+
+  @override
+  String get courseFormRequired => 'اكتب رمز المادة واسمها.';
+
+  @override
+  String get courseFormUnits => 'عدد الوحدات رقم من 1 إلى 20.';
+
+  @override
+  String courseAdded(String name) {
+    return 'أُضيفت مادة «$name»';
+  }
+
+  @override
+  String get courseSaved => 'حُفظت المادة';
+
+  @override
+  String courseExists(String code, String name, String stage) {
+    return 'الرمز $code موجود أصلاً لمادة «$name» في $stage.';
   }
 }

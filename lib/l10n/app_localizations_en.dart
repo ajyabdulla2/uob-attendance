@@ -2388,6 +2388,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'notice_delete': 'External letter deleted',
       'student_rename': 'University ID changed',
       'students_delete': 'Students deleted',
+      'course_create': 'Course added',
+      'course_update': 'Course edited',
       'course_rename': 'Course code changed',
       'session_delete': 'Lecture deleted',
       'sessions_delete': 'Lectures deleted',
@@ -3615,5 +3617,67 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': '$id',
     });
     return '$_temp0';
+  }
+
+  @override
+  String get courseAdd => 'Add course';
+
+  @override
+  String get courseEdit => 'Edit course';
+
+  @override
+  String get courseFormCode => 'Course code';
+
+  @override
+  String get courseFormCodeHelp =>
+      'e.g. CS101. Unique in the stage, in Latin letters.';
+
+  @override
+  String get courseFormCodeFixed =>
+      'The code cannot be edited here; change it in “Data fixes”.';
+
+  @override
+  String get courseFormName => 'Course name';
+
+  @override
+  String get courseFormUnitsLabel => 'Units';
+
+  @override
+  String get courseFormSemester => 'Semester';
+
+  @override
+  String get courseFormSemester1 => 'First semester';
+
+  @override
+  String get courseFormSemester2 => 'Second semester';
+
+  @override
+  String get courseFormPractical => 'Has practical (groups)';
+
+  @override
+  String get courseFormPracticalOff =>
+      'Existing groups stay, but the practical no longer shows in Assignments.';
+
+  @override
+  String get courseFormBothShifts =>
+      'Also add it to the other study (morning and evening)';
+
+  @override
+  String get courseFormRequired => 'Enter the course code and name.';
+
+  @override
+  String get courseFormUnits => 'Units must be a number from 1 to 20.';
+
+  @override
+  String courseAdded(String name) {
+    return 'Course “$name” added';
+  }
+
+  @override
+  String get courseSaved => 'Course saved';
+
+  @override
+  String courseExists(String code, String name, String stage) {
+    return 'Code $code already belongs to “$name” in $stage.';
   }
 }

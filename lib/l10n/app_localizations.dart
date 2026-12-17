@@ -3960,7 +3960,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditActionLabel.
   ///
   /// In ar, this message translates to:
-  /// **'{action, select, session_missed{تسجيل محاضرة فائتة} session_exclude{جعل محاضرة غير محتسبة} session_include{إرجاع محاضرة محتسبة} record_update{تعديل حضور طالب} editRequest_reject{رفض طلب تعديل} leave_create{إضافة إجازة} leave_delete{حذف إجازة} warnings_create{إنشاء قرار} warnings_regenerate{إعادة توليد قرار} warnings_delete{حذف قرار} warnings_finalize{تحويل قرار إلى العمادة} user_create{إضافة حساب} user_update{تعديل حساب} user_approve{قبول طلب انضمام} user_reject{رفض طلب انضمام} user_rename{تغيير بريد حساب} users_delete{حذف حسابات} student_create{إضافة طالب} student_update{تعديل طالب} student_delete{حذف طالب} student_transfer{نقل طالب إلى مرحلة أخرى} student_groups{تغيير مجاميع طالب} notice_create{إضافة كتاب خارجي} notice_delete{حذف كتاب خارجي} student_rename{تغيير رقم جامعي} students_delete{حذف طلبة} course_rename{تغيير رمز مادة} session_delete{حذف محاضرة} sessions_delete{حذف محاضرات} courses_delete{حذف مواد} import_students{استيراد طلبة} import_teachers{استيراد تدريسيين} import_courses{استيراد مواد} year_update{تعديل إعدادات السنة} backup_export{نسخة احتياطية} backup_restore{استعادة نسخة احتياطية} config_update{تعديل إصدار التطبيق} other{{action}}}'**
+  /// **'{action, select, session_missed{تسجيل محاضرة فائتة} session_exclude{جعل محاضرة غير محتسبة} session_include{إرجاع محاضرة محتسبة} record_update{تعديل حضور طالب} editRequest_reject{رفض طلب تعديل} leave_create{إضافة إجازة} leave_delete{حذف إجازة} warnings_create{إنشاء قرار} warnings_regenerate{إعادة توليد قرار} warnings_delete{حذف قرار} warnings_finalize{تحويل قرار إلى العمادة} user_create{إضافة حساب} user_update{تعديل حساب} user_approve{قبول طلب انضمام} user_reject{رفض طلب انضمام} user_rename{تغيير بريد حساب} users_delete{حذف حسابات} student_create{إضافة طالب} student_update{تعديل طالب} student_delete{حذف طالب} student_transfer{نقل طالب إلى مرحلة أخرى} student_groups{تغيير مجاميع طالب} notice_create{إضافة كتاب خارجي} notice_delete{حذف كتاب خارجي} student_rename{تغيير رقم جامعي} students_delete{حذف طلبة} course_create{إضافة مادة} course_update{تعديل مادة} course_rename{تغيير رمز مادة} session_delete{حذف محاضرة} sessions_delete{حذف محاضرات} courses_delete{حذف مواد} import_students{استيراد طلبة} import_teachers{استيراد تدريسيين} import_courses{استيراد مواد} year_update{تعديل إعدادات السنة} backup_export{نسخة احتياطية} backup_restore{استعادة نسخة احتياطية} config_update{تعديل إصدار التطبيق} other{{action}}}'**
   String auditActionLabel(String action);
 
   /// No description provided for @deptAction.
@@ -5878,6 +5878,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{id, select, lectureDelete{سجّلت محاضرة بيوم خاطئ أو لم تحصل؟ افتح «تسجيل الحضور» على تلك المحاضرة واضغط زر السلة أعلى الشاشة. يعمل قبل انتهاء مهلة الإقفال ويحتاج اتصالاً بالإنترنت.} sectionGroups{في «الربط» افتح المادة واضغط «إنشاء / إعادة توزيع المجاميع» ثم فعّل «داخل كل شعبة»: مع 3 لكل شعبة تأخذ الشعبة أ المجاميع الثلاث الأولى والشعبة ب الثلاث التالية. ويمكن تطبيقه على كل المواد العملية مرة واحدة.} studentGroups{في «الطلبة» المس الطالب لترى مجموعته في كل مادة وتغيّرها، أو اختر «المجموعة نفسها في كل المواد». وزر «بلا مجموعة» أعلى القائمة يعرض الطلبة الناقصين.} sectionMove{غيّر «الشعبة» في نافذة الطالب، ثم اختر مجموعته في الشعبة الجديدة واحفظ. والنقل إلى الدراسة الأخرى من «نقل إلى مرحلة أخرى» أعلى النافذة.} studentDelete{زر «حذف الطالب» أسفل نافذة الطالب لمن أُضيف بالخطأ. إن انسحب الطالب فالأفضل تغيير حالته إلى «منسحب».} other{{id}}}'**
   String whatsNewBody(String id);
+
+  /// No description provided for @courseAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مادة'**
+  String get courseAdd;
+
+  /// No description provided for @courseEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المادة'**
+  String get courseEdit;
+
+  /// No description provided for @courseFormCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز المادة'**
+  String get courseFormCode;
+
+  /// No description provided for @courseFormCodeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل CS101. يكون فريداً في المرحلة، ويُكتب بالحروف اللاتينية.'**
+  String get courseFormCodeHelp;
+
+  /// No description provided for @courseFormCodeFixed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز لا يُعدَّل هنا؛ تغييره من «تصحيح البيانات».'**
+  String get courseFormCodeFixed;
+
+  /// No description provided for @courseFormName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المادة'**
+  String get courseFormName;
+
+  /// No description provided for @courseFormUnitsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الوحدات'**
+  String get courseFormUnitsLabel;
+
+  /// No description provided for @courseFormSemester.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصل'**
+  String get courseFormSemester;
+
+  /// No description provided for @courseFormSemester1.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصل الأول'**
+  String get courseFormSemester1;
+
+  /// No description provided for @courseFormSemester2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصل الثاني'**
+  String get courseFormSemester2;
+
+  /// No description provided for @courseFormPractical.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيها عملي (مجاميع)'**
+  String get courseFormPractical;
+
+  /// No description provided for @courseFormPracticalOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجاميع الموجودة تبقى، لكن العملي لن يظهر في «الربط».'**
+  String get courseFormPracticalOff;
+
+  /// No description provided for @courseFormBothShifts.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضفها للدراسة الأخرى أيضاً (صباحي ومسائي)'**
+  String get courseFormBothShifts;
+
+  /// No description provided for @courseFormRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رمز المادة واسمها.'**
+  String get courseFormRequired;
+
+  /// No description provided for @courseFormUnits.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الوحدات رقم من 1 إلى 20.'**
+  String get courseFormUnits;
+
+  /// No description provided for @courseAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيفت مادة «{name}»'**
+  String courseAdded(String name);
+
+  /// No description provided for @courseSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت المادة'**
+  String get courseSaved;
+
+  /// No description provided for @courseExists.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز {code} موجود أصلاً لمادة «{name}» في {stage}.'**
+  String courseExists(String code, String name, String stage);
 }
 
 class _AppLocalizationsDelegate

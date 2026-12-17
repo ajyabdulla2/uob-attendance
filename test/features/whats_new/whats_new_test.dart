@@ -13,10 +13,20 @@ void main() {
 
   test('a teacher sees what a teacher uses; a manager sees everything', () {
     expect(WhatsNew.forUser(const Permissions(teacher)).map((i) => i.id), ['lectureDelete']);
-    expect(WhatsNew.forUser(const Permissions(manager)).length, WhatsNew.items.length);
+    expect(WhatsNew.forUser(const Permissions(manager)).length, WhatsNew.items.where((i) => i.audience != WhatsNewAudience.admins).length);
     expect(WhatsNew.shouldShow(seen: null, perms: const Permissions(teacher)), isTrue);
     expect(WhatsNew.shouldShow(seen: '2000-01-01', perms: const Permissions(teacher)), isTrue, reason: 'an older release');
     expect(WhatsNew.shouldShow(seen: WhatsNew.release, perms: const Permissions(teacher)), isFalse);
+  });
+
+  test('after an update only the newer items show; admins get theirs', () {
+    const admin = AppUser(email: 'a@uob.iq', name: 'م', roles: {UserRole.superAdmin});
+    expect(WhatsNew.forUser(const Permissions(admin), after: '2026-12-16').map((i) => i.id), ['courseEdit']);
+    expect(WhatsNew.shouldShow(seen: '2026-12-16', perms: const Permissions(admin)), isTrue);
+    // Nothing new for a teacher or a stage manager since 2026-12-16.
+    expect(WhatsNew.shouldShow(seen: '2026-12-16', perms: const Permissions(teacher)), isFalse);
+    expect(WhatsNew.shouldShow(seen: '2026-12-16', perms: const Permissions(manager)), isFalse);
+    expect(WhatsNew.forUser(const Permissions(manager)).map((i) => i.id), isNot(contains('courseEdit')));
   });
 
   testWidgets('after an update the dialog shows once, then from the profile', (tester) async {

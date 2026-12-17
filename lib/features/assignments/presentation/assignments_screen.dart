@@ -13,6 +13,7 @@ import '../../auth/domain/app_user.dart';
 import '../../courses/application/courses_providers.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/domain/practical_group.dart';
+import '../../courses/presentation/course_dialog.dart';
 import '../../courses/presentation/group_members_screen.dart';
 import '../../students/application/students_providers.dart';
 import '../../users/application/users_providers.dart';
@@ -69,20 +70,42 @@ class _StageCourses extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // «إضافة مادة» (طلب القسم): admins, who may also import courses.
+    final canEdit = ref.watch(permissionsProvider).canImportCourses;
+    final add = canEdit
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const Key('assignments.addCourse'),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.courseAdd),
+              onPressed: () => showDialog<bool>(context: context, builder: (_) => CourseDialog(stage: stage)),
+            ),
+          )
+        : null;
     return AsyncBody<List<Course>>(
       value: ref.watch(stageCoursesProvider(stage.id)),
       data: (courses) {
         if (courses.isEmpty) {
-          return Center(child: MessageView(icon: Icons.menu_book_outlined, title: l10n.assignmentsNoCourses));
+          return Column(
+            children: [
+              if (add != null) Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: add),
+              Expanded(child: Center(child: MessageView(icon: Icons.menu_book_outlined, title: l10n.assignmentsNoCourses))),
+            ],
+          );
         }
         final assignments = ref.watch(stageAssignmentsProvider(stage.id)).value ?? const <Assignment>[];
+        final offset = add == null ? 0 : 1;
         return ListView.builder(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          itemCount: courses.length,
-          itemBuilder: (context, i) => _CourseCard(
-            course: courses[i],
-            assignments: [for (final a in assignments) if (a.courseId == courses[i].id) a],
-          ),
+          itemCount: courses.length + offset,
+          itemBuilder: (context, i) => i < offset
+              ? add!
+              : _CourseCard(
+                  course: courses[i - offset],
+                  canEdit: canEdit,
+                  assignments: [for (final a in assignments) if (a.courseId == courses[i - offset].id) a],
+                ),
         );
       },
     );
@@ -90,9 +113,10 @@ class _StageCourses extends ConsumerWidget {
 }
 
 class _CourseCard extends ConsumerWidget {
-  const _CourseCard({required this.course, required this.assignments});
+  const _CourseCard({required this.course, required this.assignments, this.canEdit = false});
 
   final Course course;
+  final bool canEdit;
   final List<Assignment> assignments;
 
   @override
@@ -112,14 +136,26 @@ class _CourseCard extends ConsumerWidget {
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              key: Key('assignments.panel.${course.id}'),
-              icon: const Icon(Icons.dashboard_outlined),
-              label: Text(l10n.coursePanelAction),
-              onPressed: () => context.push(Routes.coursePanelFor(course.id)),
-            ),
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton.icon(
+                key: Key('assignments.panel.${course.id}'),
+                icon: const Icon(Icons.dashboard_outlined),
+                label: Text(l10n.coursePanelAction),
+                onPressed: () => context.push(Routes.coursePanelFor(course.id)),
+              ),
+              if (canEdit)
+                TextButton.icon(
+                  key: Key('assignments.editCourse.${course.id}'),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: Text(l10n.courseEdit),
+                  onPressed: () => showDialog<bool>(
+                    context: context,
+                    builder: (_) => CourseDialog(stage: course.stage, course: course),
+                  ),
+                ),
+            ],
           ),
           Text(l10n.assignmentsTheory, style: theme.textTheme.titleSmall),
           const SizedBox(height: 4),

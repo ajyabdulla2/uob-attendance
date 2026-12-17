@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../core/domain/stage_ref.dart';
 import '../../../core/firebase/collections.dart';
 import '../../../core/firebase/doc_ids.dart';
+import '../../audit/domain/audit_entry.dart';
 import '../../students/domain/student.dart';
 import '../domain/course.dart';
 import '../domain/group_distribution.dart';
@@ -19,6 +21,90 @@ class CoursesRepository {
     final snap = await _courses.get();
     return {for (final d in snap.docs) d.id: Course.fromMap(d.id, d.data())};
   }
+
+  /// Adds [course] (طلب القسم: إضافة مادة بعد الاستيراد) — and with
+  /// [bothShifts] the same course for the other study, the way the import's
+  /// «كلاهما» does. A code that already exists in a stage is refused with
+  /// [CourseExists] rather than overwritten; nothing is written then.
+  Future<void> add(Course course, {required String actor, bool bothShifts = false}) async {
+    final all = [
+      course,
+      if (bothShifts)
+        Course(
+          code: course.code,
+          name: course.name,
+          stage: StageRef(course.stage.level, course.stage.shift == Shift.morning ? Shift.evening : Shift.morning),
+          semester: course.semester,
+          units: course.units,
+          hasPractical: course.hasPractical,
+        ),
+    ];
+    await _db.runTransaction((tx) async {
+      for (final c in all) {
+        final snap = await tx.get(_courses.doc(c.id));
+        if (snap.exists) throw CourseExists(Course.fromMap(snap.id, snap.data()!));
+      }
+      for (final c in all) {
+        tx.set(_courses.doc(c.id), {
+          ...c.toMap(),
+          'createdAt': FieldValue.serverTimestamp(),
+          'createdBy': actor,
+        });
+        tx.set(_db.collection(Col.auditLog).doc(), _audit(actor, 'course.create', c, after: c.toMap()));
+      }
+    });
+  }
+
+  /// Saves the editable fields of [after] (name, units, semester, practical;
+  /// the code and stage are the document's key — «تصحيح البيانات» changes
+  /// them). The course name copied onto its assignments follows, in a
+  /// second, best-effort batch: an assignment whose teacher account is gone
+  /// fails the rules, and that must not undo the course itself.
+  Future<void> update(Course before, Course after, {required String actor}) async {
+    assert(before.id == after.id);
+    final batch = _db.batch()
+      ..set(_courses.doc(after.id), {
+        'name': after.name,
+        'units': after.units,
+        'semester': after.semester,
+        'hasPractical': after.hasPractical,
+        'updatedAt': FieldValue.serverTimestamp(),
+        'updatedBy': actor,
+      }, SetOptions(merge: true))
+      ..set(_db.collection(Col.auditLog).doc(),
+          _audit(actor, 'course.update', after, before: before.toMap(), after: after.toMap()));
+    await batch.commit();
+    if (before.name == after.name) return;
+    try {
+      final assignments = await _db
+          .collection(Col.assignments)
+          .where('stageId', isEqualTo: after.stageId)
+          .where('courseId', isEqualTo: after.id)
+          .get();
+      if (assignments.docs.isEmpty) return;
+      final names = _db.batch();
+      for (final a in assignments.docs) {
+        names.update(a.reference, {'courseName': after.name});
+      }
+      await names.commit();
+    } on Object {
+      // Display copy only; the course document holds the name.
+    }
+  }
+
+  static Map<String, Object?> _audit(String actor, String action, Course c,
+          {Map<String, Object?>? before, Map<String, Object?>? after}) =>
+      {
+        ...AuditEntry(
+          actor: actor,
+          action: action,
+          targetPath: '${Col.courses}/${c.id}',
+          stageId: c.stageId,
+          before: before,
+          after: after,
+        ).toMap(),
+        'at': FieldValue.serverTimestamp(),
+      };
 
   Stream<List<Course>> watchStage(String stageId) =>
       _courses.where('stageId', isEqualTo: stageId).snapshots().map((snap) {
@@ -176,4 +262,11 @@ class CoursesRepository {
 
   /// The group ID a practical assignment refers to.
   static String groupIdOf(String courseId, String groupName) => DocIds.group(courseId, groupName);
+}
+
+/// [CoursesRepository.add] found the code already in that stage.
+final class CourseExists implements Exception {
+  const CourseExists(this.existing);
+
+  final Course existing;
 }

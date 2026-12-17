@@ -89,6 +89,21 @@ describe('courses', () => {
     await assertFails(setDoc(doc(as(env, T1), 'courses', 'CS304_3-morning'), course('CS304', '3-morning')));
   });
 
+  it('an admin adds a course with its audit entry, then edits it; a stage manager cannot edit', async () => {
+    const db = as(env, SUPER);
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'courses', 'MA102_3-morning'), { ...course('MA102', '3-morning'), createdAt: serverTimestamp(), createdBy: SUPER });
+    batch.set(doc(collection(db, 'auditLog')), {
+      actor: SUPER, action: 'course.create', targetPath: 'courses/MA102_3-morning', stageId: '3-morning', at: serverTimestamp(), departmentId: 'cs',
+    });
+    await assertSucceeds(batch.commit());
+    await assertSucceeds(setDoc(doc(db, 'courses', 'MA102_3-morning'),
+      { name: 'رياضيات', units: 4, semester: 2, hasPractical: false, updatedAt: serverTimestamp(), updatedBy: SUPER }, { merge: true }));
+    await assertFails(setDoc(doc(as(env, SM3), 'courses', COURSE), { name: 'اسم آخر' }, { merge: true }));
+    // An admin renames the course on its assignments too.
+    await assertSucceeds(updateDoc(doc(db, 'assignments', THEORY_T1), { courseName: 'اسم جديد' }));
+  });
+
   it('rejects malformed courses', async () => {
     const db = as(env, SUPER);
     await assertFails(setDoc(doc(db, 'courses', 'WRONG'), course('CS305', '3-morning')));
