@@ -3596,6 +3596,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String whatsNewTitle(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
+      'courseEdit': 'Add and edit courses',
       'lectureDelete': 'Delete a lecture recorded by mistake',
       'sectionGroups': 'Groups within each section',
       'studentGroups': 'A student\'s groups from their dialog',
@@ -3609,6 +3610,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String whatsNewBody(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
+      'courseEdit': 'In “Assignments”, pick the stage and tap “Add course”: code, name, units, semester and whether it has a practical, for both studies at once if you like. To edit a course, open its card and tap “Edit course”. Then assign its teachers as usual.',
       'lectureDelete': 'Recorded a lecture on the wrong day? Open it in “Record attendance” and tap the bin at the top. Works before the lock deadline and needs a connection.',
       'sectionGroups': 'In “Assignments”, open the course, tap “Create / redistribute groups” and turn on “Within each section”: with 3 per section, A–C for one section and D–F for the next, for all practical courses at once if you like.',
       'studentGroups': 'In “Students”, tap a student to see and change their group in each course, or pick one group for every course. “No group” at the top lists students missing one.',
