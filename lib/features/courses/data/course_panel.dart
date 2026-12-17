@@ -216,6 +216,7 @@ class CoursePanelRepository {
           units: course.units,
           year: year!,
           stageId: stageId,
+          semester: course.semester,
           type: type,
         );
 

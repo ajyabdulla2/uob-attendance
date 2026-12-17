@@ -87,7 +87,7 @@ class _CoursePickerScreenState extends ConsumerState<CoursePickerScreen> {
 /// «الرمز X · 3 وحدات · الفصل 1» (or «سنوية»).
 String courseInfo(BuildContext context, WidgetRef ref, Course c) {
   final l10n = context.l10n;
-  return ref.watch(activeYearProvider).value?.isAnnual(c.stageId) == true
+  return (ref.watch(activeYearProvider).value?.isAnnual(c.stageId) == true || c.isAnnual)
       ? l10n.assignmentsCourseInfoAnnual(bidiIsolate(c.code), '${c.units}')
       : l10n.assignmentsCourseInfo(bidiIsolate(c.code), '${c.units}', '${c.semester}');
 }

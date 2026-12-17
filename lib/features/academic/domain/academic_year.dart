@@ -65,12 +65,18 @@ final class AcademicYear {
 
   bool isAnnual(String stageId) => annualStages.contains(stageId);
 
-  /// Teaching weeks behind a course's planned lectures in [stageId].
-  int weeksFor(String stageId) => isAnnual(stageId) ? weeksPerYear : weeksPerSemester;
+  /// Whether a course of [stageId] with [courseSemester] runs all year: the
+  /// stage is on the annual system, or the course itself is annual (0).
+  bool runsAllYear(String stageId, int courseSemester) => isAnnual(stageId) || courseSemester == 0;
+
+  /// Teaching weeks behind a course's planned lectures.
+  int weeksFor(String stageId, {int courseSemester = 1}) =>
+      runsAllYear(stageId, courseSemester) ? weeksPerYear : weeksPerSemester;
 
   /// Whether a course of [stageId] taught in [courseSemester] is running now:
-  /// annual stages' courses always are.
-  bool isCurrent(String stageId, int courseSemester) => isAnnual(stageId) || courseSemester == semester;
+  /// annual stages' and annual courses always are.
+  bool isCurrent(String stageId, int courseSemester) =>
+      runsAllYear(stageId, courseSemester) || courseSemester == semester;
 
   /// How many lectures one credit unit means per week (department decision).
   final double lecturesPerUnitPerWeek;

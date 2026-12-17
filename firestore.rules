@@ -237,7 +237,7 @@ service cloud.firestore {
         && validStageId(d.stageId)
         && courseId == d.code + '_' + d.stageId
         && d.units is int && d.units > 0
-        && d.semester in [1, 2]
+        && d.semester in [0, 1, 2]
         && d.hasPractical is bool;
     }
 
@@ -694,7 +694,7 @@ service cloud.firestore {
     // rulesVersion/<its version>; a refusal means older rules are deployed.
     // Change both together whenever these rules change.
     match /rulesVersion/{version} {
-      allow get: if version == '2026-12-16a';
+      allow get: if version == '2026-12-17a';
     }
 
     // ============================================================ auditLog ==

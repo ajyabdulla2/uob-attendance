@@ -81,6 +81,7 @@ List<Standing> buildStandings({
         units: course.units,
         year: year,
         stageId: course.stageId,
+        semester: course.semester,
         type: type,
       );
       final byLetter = ExternalNotice.standing(

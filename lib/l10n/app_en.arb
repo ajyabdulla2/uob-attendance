@@ -1073,6 +1073,7 @@
   "courseFormSemester": "Semester",
   "courseFormSemester1": "First semester",
   "courseFormSemester2": "Second semester",
+  "courseFormSemesterAnnual": "Annual (both semesters)",
   "courseFormPractical": "Has practical (groups)",
   "courseFormPracticalOff": "Existing groups stay, but the practical no longer shows in Assignments.",
   "courseFormBothShifts": "Also add it to the other study (morning and evening)",

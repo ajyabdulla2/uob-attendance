@@ -141,6 +141,7 @@ class _CourseDialogState extends ConsumerState<CourseDialog> {
                 items: [
                   DropdownMenuItem(value: 1, child: Text(l10n.courseFormSemester1)),
                   DropdownMenuItem(value: 2, child: Text(l10n.courseFormSemester2)),
+                  DropdownMenuItem(value: 0, child: Text(l10n.courseFormSemesterAnnual)),
                 ],
                 onChanged: _busy ? null : (v) => setState(() => _semester = v ?? 1),
               ),

@@ -142,6 +142,7 @@ final class ClassAbsenceData {
         units: course.units,
         year: year,
         stageId: course.stageId,
+        semester: course.semester,
         type: type,
       );
 }

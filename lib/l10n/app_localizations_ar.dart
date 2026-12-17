@@ -3661,6 +3661,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get courseFormSemester2 => 'الفصل الثاني';
 
   @override
+  String get courseFormSemesterAnnual => 'سنوية (الفصلان معاً)';
+
+  @override
   String get courseFormPractical => 'فيها عملي (مجاميع)';
 
   @override

@@ -49,9 +49,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(find.byKey(const Key('course.code'))).enabled, isFalse);
     await tester.enterText(find.byKey(const Key('course.name')), 'البرمجة 1');
+    await tester.tap(find.byKey(const Key('course.semester')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('سنوية (الفصلان معاً)').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('course.save')));
     await tester.pumpAndSettle();
-    expect((await env.db.doc('courses/${course.id}').get()).data()!['name'], 'البرمجة 1');
+    final edited = (await env.db.doc('courses/${course.id}').get()).data()!;
+    expect([edited['name'], edited['semester']], ['البرمجة 1', 0]);
+    expect(find.textContaining('سنوية'), findsWidgets, reason: 'the card says the course is annual');
     expect(find.text('البرمجة 1'), findsOneWidget);
   });
 

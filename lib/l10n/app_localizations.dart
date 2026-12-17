@@ -5939,6 +5939,12 @@ abstract class AppLocalizations {
   /// **'الفصل الثاني'**
   String get courseFormSemester2;
 
+  /// No description provided for @courseFormSemesterAnnual.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنوية (الفصلان معاً)'**
+  String get courseFormSemesterAnnual;
+
   /// No description provided for @courseFormPractical.
   ///
   /// In ar, this message translates to:
