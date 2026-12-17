@@ -21,9 +21,12 @@ class WhatsNewSeen extends Notifier<String?> {
 
 final whatsNewSeenProvider = NotifierProvider<WhatsNewSeen, String?>(WhatsNewSeen.new);
 
-/// Opens «ما الجديد» for the signed-in user and marks it seen.
-Future<void> showWhatsNew(BuildContext context, WidgetRef ref) async {
-  final items = WhatsNew.forUser(ref.read(permissionsProvider));
+/// Opens «ما الجديد» for the signed-in user and marks it seen: [onlyUnseen]
+/// (after an update) lists what came since the last release seen here,
+/// otherwise (from the profile) every item.
+Future<void> showWhatsNew(BuildContext context, WidgetRef ref, {bool onlyUnseen = false}) async {
+  final items = WhatsNew.forUser(ref.read(permissionsProvider),
+      after: onlyUnseen ? ref.read(whatsNewSeenProvider) : null);
   ref.read(whatsNewSeenProvider.notifier).markSeen();
   if (items.isEmpty) return;
   await showDialog<void>(context: context, builder: (_) => WhatsNewDialog(items: items));
@@ -48,7 +51,7 @@ class _WhatsNewGateState extends ConsumerState<WhatsNewGate> {
         WhatsNew.shouldShow(seen: ref.watch(whatsNewSeenProvider), perms: ref.watch(permissionsProvider))) {
       _asked = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) showWhatsNew(context, ref);
+        if (mounted) showWhatsNew(context, ref, onlyUnseen: true);
       });
     }
     return widget.child;

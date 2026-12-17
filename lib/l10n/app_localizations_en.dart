@@ -2388,6 +2388,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'notice_delete': 'External letter deleted',
       'student_rename': 'University ID changed',
       'students_delete': 'Students deleted',
+      'course_create': 'Course added',
+      'course_update': 'Course edited',
       'course_rename': 'Course code changed',
       'session_delete': 'Lecture deleted',
       'sessions_delete': 'Lectures deleted',
@@ -3594,6 +3596,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String whatsNewTitle(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
+      'courseEdit': 'Add and edit courses',
       'lectureDelete': 'Delete a lecture recorded by mistake',
       'sectionGroups': 'Groups within each section',
       'studentGroups': 'A student\'s groups from their dialog',
@@ -3607,6 +3610,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String whatsNewBody(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
+      'courseEdit': 'In “Assignments”, pick the stage and tap “Add course”: code, name, units, semester and whether it has a practical, for both studies at once if you like. To edit a course, open its card and tap “Edit course”. Then assign its teachers as usual.',
       'lectureDelete': 'Recorded a lecture on the wrong day? Open it in “Record attendance” and tap the bin at the top. Works before the lock deadline and needs a connection.',
       'sectionGroups': 'In “Assignments”, open the course, tap “Create / redistribute groups” and turn on “Within each section”: with 3 per section, A–C for one section and D–F for the next, for all practical courses at once if you like.',
       'studentGroups': 'In “Students”, tap a student to see and change their group in each course, or pick one group for every course. “No group” at the top lists students missing one.',
@@ -3615,5 +3619,67 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': '$id',
     });
     return '$_temp0';
+  }
+
+  @override
+  String get courseAdd => 'Add course';
+
+  @override
+  String get courseEdit => 'Edit course';
+
+  @override
+  String get courseFormCode => 'Course code';
+
+  @override
+  String get courseFormCodeHelp =>
+      'e.g. CS101. Unique in the stage, in Latin letters.';
+
+  @override
+  String get courseFormCodeFixed =>
+      'The code cannot be edited here; change it in “Data fixes”.';
+
+  @override
+  String get courseFormName => 'Course name';
+
+  @override
+  String get courseFormUnitsLabel => 'Units';
+
+  @override
+  String get courseFormSemester => 'Semester';
+
+  @override
+  String get courseFormSemester1 => 'First semester';
+
+  @override
+  String get courseFormSemester2 => 'Second semester';
+
+  @override
+  String get courseFormPractical => 'Has practical (groups)';
+
+  @override
+  String get courseFormPracticalOff =>
+      'Existing groups stay, but the practical no longer shows in Assignments.';
+
+  @override
+  String get courseFormBothShifts =>
+      'Also add it to the other study (morning and evening)';
+
+  @override
+  String get courseFormRequired => 'Enter the course code and name.';
+
+  @override
+  String get courseFormUnits => 'Units must be a number from 1 to 20.';
+
+  @override
+  String courseAdded(String name) {
+    return 'Course “$name” added';
+  }
+
+  @override
+  String get courseSaved => 'Course saved';
+
+  @override
+  String courseExists(String code, String name, String stage) {
+    return 'Code $code already belongs to “$name” in $stage.';
   }
 }

@@ -1810,7 +1810,7 @@
   "auditEnd": "نهاية السجل",
   "auditBefore": "قبل",
   "auditAfter": "بعد",
-  "auditActionLabel": "{action, select, session_missed{تسجيل محاضرة فائتة} session_exclude{جعل محاضرة غير محتسبة} session_include{إرجاع محاضرة محتسبة} record_update{تعديل حضور طالب} editRequest_reject{رفض طلب تعديل} leave_create{إضافة إجازة} leave_delete{حذف إجازة} warnings_create{إنشاء قرار} warnings_regenerate{إعادة توليد قرار} warnings_delete{حذف قرار} warnings_finalize{تحويل قرار إلى العمادة} user_create{إضافة حساب} user_update{تعديل حساب} user_approve{قبول طلب انضمام} user_reject{رفض طلب انضمام} user_rename{تغيير بريد حساب} users_delete{حذف حسابات} student_create{إضافة طالب} student_update{تعديل طالب} student_delete{حذف طالب} student_transfer{نقل طالب إلى مرحلة أخرى} student_groups{تغيير مجاميع طالب} notice_create{إضافة كتاب خارجي} notice_delete{حذف كتاب خارجي} student_rename{تغيير رقم جامعي} students_delete{حذف طلبة} course_rename{تغيير رمز مادة} session_delete{حذف محاضرة} sessions_delete{حذف محاضرات} courses_delete{حذف مواد} import_students{استيراد طلبة} import_teachers{استيراد تدريسيين} import_courses{استيراد مواد} year_update{تعديل إعدادات السنة} backup_export{نسخة احتياطية} backup_restore{استعادة نسخة احتياطية} config_update{تعديل إصدار التطبيق} other{{action}}}",
+  "auditActionLabel": "{action, select, session_missed{تسجيل محاضرة فائتة} session_exclude{جعل محاضرة غير محتسبة} session_include{إرجاع محاضرة محتسبة} record_update{تعديل حضور طالب} editRequest_reject{رفض طلب تعديل} leave_create{إضافة إجازة} leave_delete{حذف إجازة} warnings_create{إنشاء قرار} warnings_regenerate{إعادة توليد قرار} warnings_delete{حذف قرار} warnings_finalize{تحويل قرار إلى العمادة} user_create{إضافة حساب} user_update{تعديل حساب} user_approve{قبول طلب انضمام} user_reject{رفض طلب انضمام} user_rename{تغيير بريد حساب} users_delete{حذف حسابات} student_create{إضافة طالب} student_update{تعديل طالب} student_delete{حذف طالب} student_transfer{نقل طالب إلى مرحلة أخرى} student_groups{تغيير مجاميع طالب} notice_create{إضافة كتاب خارجي} notice_delete{حذف كتاب خارجي} student_rename{تغيير رقم جامعي} students_delete{حذف طلبة} course_create{إضافة مادة} course_update{تعديل مادة} course_rename{تغيير رمز مادة} session_delete{حذف محاضرة} sessions_delete{حذف محاضرات} courses_delete{حذف مواد} import_students{استيراد طلبة} import_teachers{استيراد تدريسيين} import_courses{استيراد مواد} year_update{تعديل إعدادات السنة} backup_export{نسخة احتياطية} backup_restore{استعادة نسخة احتياطية} config_update{تعديل إصدار التطبيق} other{{action}}}",
   "@auditActionLabel": {
     "placeholders": {
       "action": {
@@ -2450,8 +2450,28 @@
   "whatsNewHeading": "ما الجديد",
   "whatsNewIntro": "ميزات أُضيفت في التحديث الأخير. وتجدها لاحقاً في «الملف الشخصي» تحت «ما الجديد».",
   "whatsNewOk": "فهمت",
-  "whatsNewTitle": "{id, select, lectureDelete{حذف محاضرة سُجّلت بالخطأ} sectionGroups{المجاميع داخل كل شعبة} studentGroups{مجاميع الطالب من نافذته} sectionMove{نقل طالب بين الشعبتين} studentDelete{حذف طالب} other{{id}}}",
+  "whatsNewTitle": "{id, select, courseEdit{إضافة مادة وتعديلها} lectureDelete{حذف محاضرة سُجّلت بالخطأ} sectionGroups{المجاميع داخل كل شعبة} studentGroups{مجاميع الطالب من نافذته} sectionMove{نقل طالب بين الشعبتين} studentDelete{حذف طالب} other{{id}}}",
   "@whatsNewTitle": {"placeholders": {"id": {"type": "String"}}},
-  "whatsNewBody": "{id, select, lectureDelete{سجّلت محاضرة بيوم خاطئ أو لم تحصل؟ افتح «تسجيل الحضور» على تلك المحاضرة واضغط زر السلة أعلى الشاشة. يعمل قبل انتهاء مهلة الإقفال ويحتاج اتصالاً بالإنترنت.} sectionGroups{في «الربط» افتح المادة واضغط «إنشاء / إعادة توزيع المجاميع» ثم فعّل «داخل كل شعبة»: مع 3 لكل شعبة تأخذ الشعبة أ المجاميع الثلاث الأولى والشعبة ب الثلاث التالية. ويمكن تطبيقه على كل المواد العملية مرة واحدة.} studentGroups{في «الطلبة» المس الطالب لترى مجموعته في كل مادة وتغيّرها، أو اختر «المجموعة نفسها في كل المواد». وزر «بلا مجموعة» أعلى القائمة يعرض الطلبة الناقصين.} sectionMove{غيّر «الشعبة» في نافذة الطالب، ثم اختر مجموعته في الشعبة الجديدة واحفظ. والنقل إلى الدراسة الأخرى من «نقل إلى مرحلة أخرى» أعلى النافذة.} studentDelete{زر «حذف الطالب» أسفل نافذة الطالب لمن أُضيف بالخطأ. إن انسحب الطالب فالأفضل تغيير حالته إلى «منسحب».} other{{id}}}",
-  "@whatsNewBody": {"placeholders": {"id": {"type": "String"}}}
+  "whatsNewBody": "{id, select, courseEdit{في «الربط» اختر المرحلة واضغط «إضافة مادة»: الرمز والاسم والوحدات والفصل وهل فيها عملي، ويمكن إضافتها للصباحي والمسائي معاً. ولتعديل مادة افتح بطاقتها واضغط «تعديل المادة». بعدها اربطها بتدريسييها كالمعتاد.} lectureDelete{سجّلت محاضرة بيوم خاطئ أو لم تحصل؟ افتح «تسجيل الحضور» على تلك المحاضرة واضغط زر السلة أعلى الشاشة. يعمل قبل انتهاء مهلة الإقفال ويحتاج اتصالاً بالإنترنت.} sectionGroups{في «الربط» افتح المادة واضغط «إنشاء / إعادة توزيع المجاميع» ثم فعّل «داخل كل شعبة»: مع 3 لكل شعبة تأخذ الشعبة أ المجاميع الثلاث الأولى والشعبة ب الثلاث التالية. ويمكن تطبيقه على كل المواد العملية مرة واحدة.} studentGroups{في «الطلبة» المس الطالب لترى مجموعته في كل مادة وتغيّرها، أو اختر «المجموعة نفسها في كل المواد». وزر «بلا مجموعة» أعلى القائمة يعرض الطلبة الناقصين.} sectionMove{غيّر «الشعبة» في نافذة الطالب، ثم اختر مجموعته في الشعبة الجديدة واحفظ. والنقل إلى الدراسة الأخرى من «نقل إلى مرحلة أخرى» أعلى النافذة.} studentDelete{زر «حذف الطالب» أسفل نافذة الطالب لمن أُضيف بالخطأ. إن انسحب الطالب فالأفضل تغيير حالته إلى «منسحب».} other{{id}}}",
+  "@whatsNewBody": {"placeholders": {"id": {"type": "String"}}},
+  "courseAdd": "إضافة مادة",
+  "courseEdit": "تعديل المادة",
+  "courseFormCode": "رمز المادة",
+  "courseFormCodeHelp": "مثل CS101. يكون فريداً في المرحلة، ويُكتب بالحروف اللاتينية.",
+  "courseFormCodeFixed": "الرمز لا يُعدَّل هنا؛ تغييره من «تصحيح البيانات».",
+  "courseFormName": "اسم المادة",
+  "courseFormUnitsLabel": "عدد الوحدات",
+  "courseFormSemester": "الفصل",
+  "courseFormSemester1": "الفصل الأول",
+  "courseFormSemester2": "الفصل الثاني",
+  "courseFormPractical": "فيها عملي (مجاميع)",
+  "courseFormPracticalOff": "المجاميع الموجودة تبقى، لكن العملي لن يظهر في «الربط».",
+  "courseFormBothShifts": "أضفها للدراسة الأخرى أيضاً (صباحي ومسائي)",
+  "courseFormRequired": "اكتب رمز المادة واسمها.",
+  "courseFormUnits": "عدد الوحدات رقم من 1 إلى 20.",
+  "courseAdded": "أُضيفت مادة «{name}»",
+  "@courseAdded": {"placeholders": {"name": {"type": "String"}}},
+  "courseSaved": "حُفظت المادة",
+  "courseExists": "الرمز {code} موجود أصلاً لمادة «{name}» في {stage}.",
+  "@courseExists": {"placeholders": {"code": {"type": "String"}, "name": {"type": "String"}, "stage": {"type": "String"}}}
 }

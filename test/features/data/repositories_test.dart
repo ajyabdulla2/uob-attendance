@@ -191,6 +191,25 @@ void main() {
       expect((await data(db, 'groups/${course.id}__A')).containsKey('section'), isFalse);
     });
 
+    test('a course is added for both studies, a taken code is refused, and an edit renames its assignments', () async {
+      final repo = CoursesRepository(db);
+      final course = Course(code: 'cs150', name: 'مقدمة', stage: const StageRef(1, Shift.morning), semester: 2, units: 3, hasPractical: false);
+      await repo.add(course, actor: actor, bothShifts: true);
+      expect((await data(db, 'courses/CS150_1-morning'))['name'], 'مقدمة');
+      expect((await data(db, 'courses/CS150_1-evening'))['semester'], 2);
+      expect((await data(db, 'courses/CS150_1-morning'))['createdBy'], actor);
+      await expectLater(repo.add(course, actor: actor), throwsA(isA<CourseExists>()));
+
+      await db.doc('assignments/x').set({'courseId': course.id, 'stageId': course.stageId, 'courseName': 'مقدمة'});
+      final after = Course(code: 'CS150', name: 'مقدمة في الحاسوب', stage: course.stage, semester: 1, units: 4, hasPractical: true);
+      await repo.update(course, after, actor: actor);
+      final saved = await data(db, 'courses/CS150_1-morning');
+      expect([saved['name'], saved['units'], saved['semester'], saved['hasPractical']], ['مقدمة في الحاسوب', 4, 1, true]);
+      expect((await data(db, 'assignments/x'))['courseName'], 'مقدمة في الحاسوب');
+      final actions = [for (final d in (await db.collection('auditLog').get()).docs) d.data()['action']];
+      expect(actions..sort(), ['course.create', 'course.create', 'course.update']);
+    });
+
     test('moveStudents leaves sizes uneven; addGroup takes the next free letter', () async {
       final repo = CoursesRepository(db);
       final course = Course(code: 'CS3', name: 'م', stage: const StageRef(3, Shift.morning), semester: 1, units: 2, hasPractical: true);

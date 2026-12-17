@@ -2376,6 +2376,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'notice_delete': 'حذف كتاب خارجي',
       'student_rename': 'تغيير رقم جامعي',
       'students_delete': 'حذف طلبة',
+      'course_create': 'إضافة مادة',
+      'course_update': 'تعديل مادة',
       'course_rename': 'تغيير رمز مادة',
       'session_delete': 'حذف محاضرة',
       'sessions_delete': 'حذف محاضرات',
@@ -3601,6 +3603,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String whatsNewTitle(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
+      'courseEdit': 'إضافة مادة وتعديلها',
       'lectureDelete': 'حذف محاضرة سُجّلت بالخطأ',
       'sectionGroups': 'المجاميع داخل كل شعبة',
       'studentGroups': 'مجاميع الطالب من نافذته',
@@ -3614,6 +3617,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String whatsNewBody(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
+      'courseEdit': 'في «الربط» اختر المرحلة واضغط «إضافة مادة»: الرمز والاسم والوحدات والفصل وهل فيها عملي، ويمكن إضافتها للصباحي والمسائي معاً. ولتعديل مادة افتح بطاقتها واضغط «تعديل المادة». بعدها اربطها بتدريسييها كالمعتاد.',
       'lectureDelete': 'سجّلت محاضرة بيوم خاطئ أو لم تحصل؟ افتح «تسجيل الحضور» على تلك المحاضرة واضغط زر السلة أعلى الشاشة. يعمل قبل انتهاء مهلة الإقفال ويحتاج اتصالاً بالإنترنت.',
       'sectionGroups': 'في «الربط» افتح المادة واضغط «إنشاء / إعادة توزيع المجاميع» ثم فعّل «داخل كل شعبة»: مع 3 لكل شعبة تأخذ الشعبة أ المجاميع الثلاث الأولى والشعبة ب الثلاث التالية. ويمكن تطبيقه على كل المواد العملية مرة واحدة.',
       'studentGroups': 'في «الطلبة» المس الطالب لترى مجموعته في كل مادة وتغيّرها، أو اختر «المجموعة نفسها في كل المواد». وزر «بلا مجموعة» أعلى القائمة يعرض الطلبة الناقصين.',
@@ -3622,5 +3626,67 @@ class AppLocalizationsAr extends AppLocalizations {
       'other': '$id',
     });
     return '$_temp0';
+  }
+
+  @override
+  String get courseAdd => 'إضافة مادة';
+
+  @override
+  String get courseEdit => 'تعديل المادة';
+
+  @override
+  String get courseFormCode => 'رمز المادة';
+
+  @override
+  String get courseFormCodeHelp =>
+      'مثل CS101. يكون فريداً في المرحلة، ويُكتب بالحروف اللاتينية.';
+
+  @override
+  String get courseFormCodeFixed =>
+      'الرمز لا يُعدَّل هنا؛ تغييره من «تصحيح البيانات».';
+
+  @override
+  String get courseFormName => 'اسم المادة';
+
+  @override
+  String get courseFormUnitsLabel => 'عدد الوحدات';
+
+  @override
+  String get courseFormSemester => 'الفصل';
+
+  @override
+  String get courseFormSemester1 => 'الفصل الأول';
+
+  @override
+  String get courseFormSemester2 => 'الفصل الثاني';
+
+  @override
+  String get courseFormPractical => 'فيها عملي (مجاميع)';
+
+  @override
+  String get courseFormPracticalOff =>
+      'المجاميع الموجودة تبقى، لكن العملي لن يظهر في «الربط».';
+
+  @override
+  String get courseFormBothShifts =>
+      'أضفها للدراسة الأخرى أيضاً (صباحي ومسائي)';
+
+  @override
+  String get courseFormRequired => 'اكتب رمز المادة واسمها.';
+
+  @override
+  String get courseFormUnits => 'عدد الوحدات رقم من 1 إلى 20.';
+
+  @override
+  String courseAdded(String name) {
+    return 'أُضيفت مادة «$name»';
+  }
+
+  @override
+  String get courseSaved => 'حُفظت المادة';
+
+  @override
+  String courseExists(String code, String name, String stage) {
+    return 'الرمز $code موجود أصلاً لمادة «$name» في $stage.';
   }
 }
